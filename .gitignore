@@ -19,3 +19,4 @@ Thumbs.db
 apps/web/tests/
 apps/web/vitest.config.ts
 tests/
+AGENTS.md
