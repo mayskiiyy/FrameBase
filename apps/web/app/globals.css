@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "../../../packages/design-tokens/tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--fb-bg);
+    color: var(--fb-text-primary);
+    font-family: "Google Sans", system-ui, Arial, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--fb-bg);
+    color: var(--fb-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.fb-masonry {
+  column-count: 2;
+  column-gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .fb-masonry {
+    column-count: 3;
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fb-masonry {
+    column-count: 4;
+  }
+}
+
+@media (min-width: 1440px) {
+  .fb-masonry {
+    column-count: 5;
+  }
+}
+
+.fb-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}

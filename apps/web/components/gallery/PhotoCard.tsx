@@ -1,0 +1,138 @@
+"use client";
+
+import { Bookmark, Download, ExternalLink, Heart } from "lucide-react";
+import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
+import { ProgressiveImage } from "@/components/progressive-image/ProgressiveImage";
+
+interface PhotoCardProps {
+  asset: ImageAsset;
+  mode: GalleryMode;
+  liked: boolean;
+  saved: boolean;
+  onOpen: (asset: ImageAsset) => void;
+  onToggleLike: (asset: ImageAsset) => void;
+  onToggleSave: (asset: ImageAsset) => void;
+}
+
+export function PhotoCard({
+  asset,
+  mode,
+  liked,
+  saved,
+  onOpen,
+  onToggleLike,
+  onToggleSave
+}: PhotoCardProps) {
+  const title = asset.title || asset.altText || "Untitled";
+  const author = asset.authorName || asset.originalSource;
+  const aspect = mode === "grid" ? 1 : asset.aspectRatio;
+
+  return (
+    <article
+      className="group relative overflow-hidden rounded-2xl border transition-transform duration-150"
+      style={{
+        backgroundColor: "var(--fb-surface)",
+        borderColor: "var(--fb-elevated-surface)"
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => onOpen(asset)}
+        className="block w-full text-left focus:outline-none focus-visible:ring-2"
+      >
+        <ProgressiveImage
+          src={asset.previewUrl || asset.thumbnailUrl}
+          alt={asset.altText || title}
+          aspectRatio={aspect}
+        />
+      </button>
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:pointer-events-auto">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleLike(asset);
+          }}
+          aria-label="Like"
+          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
+          style={{
+            backgroundColor: liked ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
+            color: liked ? "var(--fb-on-primary)" : "#FFFFFF"
+          }}
+        >
+          <Heart className="h-4 w-4" fill={liked ? "currentColor" : "none"} />
+        </button>
+
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave(asset);
+            }}
+            aria-label="Save"
+            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
+            style={{
+              backgroundColor: saved ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
+              color: saved ? "var(--fb-on-primary)" : "#FFFFFF"
+            }}
+          >
+            <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+          </button>
+
+          <a
+            href={asset.originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Download"
+            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md"
+            style={{
+              backgroundColor: "rgba(16, 17, 16, 0.65)",
+              color: "#FFFFFF"
+            }}
+          >
+            <Download className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-medium">{title}</p>
+          <p className="truncate text-[11px]" style={{ color: "var(--fb-text-secondary)" }}>
+            {author} · {asset.license?.name || "Unknown"}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1 sm:hidden">
+          <button
+            type="button"
+            onClick={() => onToggleSave(asset)}
+            aria-label="Save"
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            style={{
+              backgroundColor: "var(--fb-surface-container)",
+              color: saved ? "var(--fb-primary)" : "var(--fb-text-secondary)"
+            }}
+          >
+            <Bookmark className="h-3.5 w-3.5" fill={saved ? "currentColor" : "none"} />
+          </button>
+          <a
+            href={asset.sourcePageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Source"
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            style={{
+              backgroundColor: "var(--fb-surface-container)",
+              color: "var(--fb-text-secondary)"
+            }}
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}

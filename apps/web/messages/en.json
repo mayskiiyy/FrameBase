@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "Framebase",
+    "slogan": "Find your next frame."
+  },
+  "nav": {
+    "discover": "Discover",
+    "explore": "Explore",
+    "following": "Following",
+    "favorites": "Favorites",
+    "collections": "Collections",
+    "history": "History",
+    "tools": "Tools",
+    "upload": "Upload Photo",
+    "sources": "Sources",
+    "licenses": "Licenses",
+    "profile": "Profile",
+    "menu": "Menu",
+    "collapse": "Collapse sidebar"
+  },
+  "search": {
+    "placeholder": "Search photos, museums, NASA, Wikimedia...",
+    "submit": "Search",
+    "visualSearch": "Visual Search",
+    "filters": "Filters",
+    "safeSearch": "Safe Search",
+    "commercialOnly": "Commercial use",
+    "orientation": "Orientation",
+    "allOrientations": "Any orientation",
+    "landscape": "Landscape",
+    "portrait": "Portrait",
+    "square": "Square",
+    "allSources": "All sources",
+    "clearFilters": "Reset"
+  },
+  "gallery": {
+    "masonry": "Masonry",
+    "justified": "Justified",
+    "grid": "Grid",
+    "loadMore": "Load more",
+    "loading": "Loading images...",
+    "endOfResults": "End of results",
+    "partialBanner": "Some external sources did not respond in time; showing available results.",
+    "retry": "Retry",
+    "emptyTitle": "No images matched your query",
+    "emptySubtitle": "Try another keyword or relax active filters."
+  },
+  "viewer": {
+    "aboutImage": "About this image",
+    "noDescription": "Original source did not provide a description.",
+    "license": "License",
+    "metadata": "Metadata",
+    "attribution": "Copy Attribution",
+    "copied": "Copied",
+    "download": "Download",
+    "openSource": "View Original",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "save": "Save",
+    "like": "Like"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  }
+}

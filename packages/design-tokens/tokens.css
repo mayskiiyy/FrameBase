@@ -1,0 +1,34 @@
+:root {
+  --fb-bg: #F8F7F5;
+  --fb-surface: #FFFFFF;
+  --fb-surface-container: #F0EFEC;
+  --fb-elevated-surface: #E9E7E3;
+  --fb-primary: #A94400;
+  --fb-on-primary: #FFFFFF;
+  --fb-primary-container: #FFDBC2;
+  --fb-on-primary-container: #321200;
+  --fb-text-primary: #1B1C1B;
+  --fb-text-secondary: #62635F;
+  --fb-outline: #797A75;
+  --fb-error: #BA1A1A;
+  --fb-brand-accent: #FF8A35;
+  --fb-radius-card: 16px;
+  --fb-radius-modal: 24px;
+  --fb-radius-button: 12px;
+}
+
+.dark {
+  --fb-bg: #101110;
+  --fb-surface: #181A18;
+  --fb-surface-container: #222422;
+  --fb-elevated-surface: #2B2D2B;
+  --fb-primary: #FFB77C;
+  --fb-on-primary: #512500;
+  --fb-primary-container: #713600;
+  --fb-on-primary-container: #FFDBC2;
+  --fb-text-primary: #E5E5E1;
+  --fb-text-secondary: #A6A7A2;
+  --fb-outline: #8D8E87;
+  --fb-error: #FFB4AB;
+  --fb-brand-accent: #FF8A35;
+}

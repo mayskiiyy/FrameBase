@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "Framebase",
+    "slogan": "Find your next frame."
+  },
+  "nav": {
+    "discover": "Обзор",
+    "explore": "Категории",
+    "following": "Подписки",
+    "favorites": "Избранное",
+    "collections": "Коллекции",
+    "history": "История",
+    "tools": "Инструменты",
+    "upload": "Загрузить фото",
+    "sources": "Источники",
+    "licenses": "Лицензии",
+    "profile": "Профиль",
+    "menu": "Меню",
+    "collapse": "Свернуть панель"
+  },
+  "search": {
+    "placeholder": "Поиск фото, музеев, NASA, Wikimedia...",
+    "submit": "Найти",
+    "visualSearch": "Визуальный поиск",
+    "filters": "Фильтры",
+    "safeSearch": "Безопасный поиск",
+    "commercialOnly": "Коммерческое использование",
+    "orientation": "Ориентация",
+    "allOrientations": "Любая ориентация",
+    "landscape": "Горизонтальная",
+    "portrait": "Вертикальная",
+    "square": "Квадратная",
+    "allSources": "Все источники",
+    "clearFilters": "Сбросить"
+  },
+  "gallery": {
+    "masonry": "Masonry",
+    "justified": "Justified",
+    "grid": "Grid",
+    "loadMore": "Загрузить ещё",
+    "loading": "Загрузка изображений...",
+    "endOfResults": "Конец выдачи",
+    "partialBanner": "Часть внешних источников не ответила вовремя; показаны доступные результаты.",
+    "retry": "Повторить",
+    "emptyTitle": "Ничего не найдено",
+    "emptySubtitle": "Попробуйте другой запрос или ослабьте фильтры."
+  },
+  "viewer": {
+    "aboutImage": "Об изображении",
+    "noDescription": "Исходный источник не предоставил описание.",
+    "license": "Лицензия",
+    "metadata": "Метаданные",
+    "attribution": "Копировать атрибуцию",
+    "copied": "Скопировано",
+    "download": "Скачать",
+    "openSource": "Открыть оригинал",
+    "previous": "Назад",
+    "next": "Вперёд",
+    "close": "Закрыть",
+    "save": "Сохранить",
+    "like": "Лайк"
+  },
+  "theme": {
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "system": "Системная"
+  }
+}

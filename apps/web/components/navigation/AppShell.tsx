@@ -1,0 +1,306 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Bell,
+  Bookmark,
+  Compass,
+  FolderHeart,
+  Grid,
+  History,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  User,
+  Users,
+  Wrench
+} from "lucide-react";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
+import { useAuth } from "@/components/auth/AuthProvider";
+
+interface AppShellProps {
+  children: ReactNode;
+  initialQuery?: string;
+  onSearchSubmit?: (query: string) => void;
+}
+
+export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShellProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState(initialQuery);
+
+  const navItems = [
+    { href: `/${locale}`, label: t("nav.discover"), Icon: Compass },
+    { href: `/${locale}/explore`, label: t("nav.explore"), Icon: Grid },
+    { href: `/${locale}/following`, label: t("nav.following"), Icon: Users },
+    { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark },
+    { href: `/${locale}/collections`, label: t("nav.collections"), Icon: FolderHeart },
+    { href: `/${locale}/history`, label: t("nav.history"), Icon: History },
+    { href: `/${locale}/tools`, label: t("nav.tools"), Icon: Wrench }
+  ];
+
+  function submitSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (onSearchSubmit) {
+      onSearchSubmit(query);
+    } else {
+      router.push(`/${locale}/search?q=${encodeURIComponent(query.trim())}`);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen">
+      <aside
+        className={`hidden shrink-0 flex-col border-r transition-all duration-150 md:flex ${
+          collapsed ? "w-[72px]" : "w-[240px]"
+        }`}
+        style={{
+          backgroundColor: "var(--fb-surface)",
+          borderColor: "var(--fb-elevated-surface)"
+        }}
+      >
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link href={`/${locale}`} className="flex items-center gap-2.5 overflow-hidden">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-semibold"
+              style={{
+                backgroundColor: "var(--fb-primary)",
+                color: "var(--fb-on-primary)"
+              }}
+            >
+              F
+            </div>
+            {!collapsed && <span className="text-base font-semibold tracking-tight">{t("brand.name")}</span>}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={t("nav.collapse")}
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{ color: "var(--fb-text-secondary)" }}
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 px-2.5 py-3">
+          {navItems.map(({ href, label, Icon }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150"
+                style={{
+                  backgroundColor: active ? "var(--fb-primary-container)" : "transparent",
+                  color: active ? "var(--fb-on-primary-container)" : "var(--fb-text-primary)"
+                }}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {!collapsed && <span className="truncate">{label}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-1 border-t p-2.5 text-xs" style={{ borderColor: "var(--fb-elevated-surface)" }}>
+          {user && (
+            <>
+              <Link
+                href={`/${locale}/studio`}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                style={{ color: "var(--fb-text-primary)" }}
+              >
+                <LayoutDashboard className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>Studio</span>}
+              </Link>
+              <Link
+                href={`/${locale}/notifications`}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                style={{ color: "var(--fb-text-primary)" }}
+              >
+                <Bell className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>Notifications</span>}
+              </Link>
+              {(user.role === "moderator" || user.role === "admin") && (
+                <Link
+                  href={`/${locale}/admin`}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                  style={{ color: "var(--fb-primary)" }}
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span>Moderation</span>}
+                </Link>
+              )}
+            </>
+          )}
+          <Link
+            href={`/${locale}/settings`}
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+            style={{ color: "var(--fb-text-secondary)" }}
+          >
+            <Settings className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Settings</span>}
+          </Link>
+          <Link
+            href={`/${locale}/sources`}
+            className="block rounded-xl px-3 py-2"
+            style={{ color: "var(--fb-text-secondary)" }}
+          >
+            {collapsed ? "API" : t("nav.sources")}
+          </Link>
+          <Link
+            href={`/${locale}/licenses`}
+            className="block rounded-xl px-3 py-2"
+            style={{ color: "var(--fb-text-secondary)" }}
+          >
+            {collapsed ? "CC" : t("nav.licenses")}
+          </Link>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+        <header
+          className="sticky top-0 z-30 border-b px-4 py-3 backdrop-blur-md sm:px-6"
+          style={{
+            backgroundColor: "color-mix(in srgb, var(--fb-bg) 88%, transparent)",
+            borderColor: "var(--fb-elevated-surface)"
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <form
+              onSubmit={submitSearch}
+              className="flex flex-1 items-center gap-2 rounded-2xl border px-3.5 py-2"
+              style={{
+                backgroundColor: "var(--fb-surface)",
+                borderColor: "var(--fb-elevated-surface)"
+              }}
+            >
+              <Search className="h-4 w-4 shrink-0" style={{ color: "var(--fb-text-secondary)" }} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("search.placeholder")}
+                className="w-full bg-transparent text-sm outline-none"
+              />
+              <Link
+                href={`/${locale}/tools`}
+                aria-label={t("search.visualSearch")}
+                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1 text-xs font-medium sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--fb-primary-container)",
+                  color: "var(--fb-on-primary-container)"
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{t("search.visualSearch")}</span>
+              </Link>
+            </form>
+
+            <Link
+              href={`/${locale}/upload`}
+              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium sm:inline-flex"
+              style={{
+                backgroundColor: "var(--fb-primary)",
+                color: "var(--fb-on-primary)"
+              }}
+            >
+              <Upload className="h-4 w-4" />
+              <span>{t("nav.upload")}</span>
+            </Link>
+
+            {user ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href={`/${locale}/@${user.username}`}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium"
+                  style={{
+                    backgroundColor: "var(--fb-surface)",
+                    borderColor: "var(--fb-elevated-surface)"
+                  }}
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span>@{user.username}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  aria-label="Logout"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border"
+                  style={{
+                    backgroundColor: "var(--fb-surface)",
+                    borderColor: "var(--fb-elevated-surface)"
+                  }}
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href={`/${locale}/login`}
+                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--fb-surface)",
+                  borderColor: "var(--fb-elevated-surface)"
+                }}
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Sign in</span>
+              </Link>
+            )}
+
+            <LocaleSwitcher />
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-4 sm:px-6">{children}</main>
+      </div>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t py-1.5 md:hidden"
+        style={{
+          backgroundColor: "var(--fb-surface)",
+          borderColor: "var(--fb-elevated-surface)"
+        }}
+      >
+        {[
+          { href: `/${locale}`, label: t("nav.discover"), Icon: Compass },
+          { href: `/${locale}/search`, label: t("search.submit"), Icon: Search },
+          { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark },
+          {
+            href: user ? `/${locale}/@${user.username}` : `/${locale}/login`,
+            label: t("nav.profile"),
+            Icon: User
+          }
+        ].map(({ href, label, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px]"
+            style={{ color: pathname === href ? "var(--fb-primary)" : "var(--fb-text-secondary)" }}
+          >
+            <Icon className="h-4 w-4" />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

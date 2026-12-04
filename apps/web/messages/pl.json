@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "Framebase",
+    "slogan": "Find your next frame."
+  },
+  "nav": {
+    "discover": "Odkrywaj",
+    "explore": "Kategorie",
+    "following": "Obserwowani",
+    "favorites": "Ulubione",
+    "collections": "Kolekcje",
+    "history": "Historia",
+    "tools": "Narzędzia",
+    "upload": "Prześlij zdjęcie",
+    "sources": "Źródła",
+    "licenses": "Licencje",
+    "profile": "Profil",
+    "menu": "Menu",
+    "collapse": "Zwiń panel"
+  },
+  "search": {
+    "placeholder": "Szukaj zdjęć, muzeów, NASA, Wikimedia...",
+    "submit": "Szukaj",
+    "visualSearch": "Wyszukiwanie wizualne",
+    "filters": "Filtry",
+    "safeSearch": "Bezpieczne szukanie",
+    "commercialOnly": "Użytek komercyjny",
+    "orientation": "Orientacja",
+    "allOrientations": "Dowolna orientacja",
+    "landscape": "Pozioma",
+    "portrait": "Pionowa",
+    "square": "Kwadratowa",
+    "allSources": "Wszystkie źródła",
+    "clearFilters": "Resetuj"
+  },
+  "gallery": {
+    "masonry": "Masonry",
+    "justified": "Justified",
+    "grid": "Grid",
+    "loadMore": "Załaduj więcej",
+    "loading": "Ładowanie obrazów...",
+    "endOfResults": "Koniec wyników",
+    "partialBanner": "Niektóre zewnętrzne źródła nie odpowiedziały na czas; wyświetlono dostępne wyniki.",
+    "retry": "Ponów",
+    "emptyTitle": "Brak wyników",
+    "emptySubtitle": "Spróbuj innego zapytania lub złagodź filtry."
+  },
+  "viewer": {
+    "aboutImage": "O obrazie",
+    "noDescription": "Źródło nie dostarczyło opisu.",
+    "license": "Licencja",
+    "metadata": "Metadane",
+    "attribution": "Kopiuj atrybucję",
+    "copied": "Skopiowano",
+    "download": "Pobierz",
+    "openSource": "Zobacz oryginał",
+    "previous": "Poprzednie",
+    "next": "Następne",
+    "close": "Zamknij",
+    "save": "Zapisz",
+    "like": "Lubię"
+  },
+  "theme": {
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "system": "Systemowy"
+  }
+}

@@ -1,0 +1,99 @@
+services:
+  framebase-valkey:
+    image: valkey/valkey:8.0-alpine
+    container_name: framebase-valkey
+    restart: unless-stopped
+    user: "999:1000"
+    read_only: true
+    tmpfs:
+      - /data:size=16m
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          pids: 64
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  framebase-api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    container_name: framebase-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_PORT: "8080"
+      SQLITE_PATH: /app/data/sqlite/framebase.db
+      MEDIA_ROOT: /app/data/media
+      VALKEY_ADDR: framebase-valkey:6379
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
+    volumes:
+      - ./data/sqlite:/app/data/sqlite
+      - ./data/media:/app/data/media
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      framebase-valkey:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          pids: 128
+    healthcheck:
+      test: ["CMD", "/app/server", "--healthcheck"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  framebase-web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    container_name: framebase-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      INTERNAL_API_URL: http://framebase-api:8080
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+      - /app/.next/cache:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      framebase-api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          pids: 128
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3

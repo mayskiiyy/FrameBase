@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useLocale } from "next-intl";
+import type { ImageAsset } from "@framebase/shared-types";
+import { AppShell } from "@/components/navigation/AppShell";
+import { GalleryView } from "@/components/gallery/GalleryView";
+import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
+import { useAuth } from "@/components/auth/AuthProvider";
+
+interface FollowEntry {
+  authorId: string;
+  provider: string;
+  name: string;
+}
+
+export default function FollowingPage() {
+  const locale = useLocale();
+  const { user, loading, apiFetch } = useAuth();
+  const [authors, setAuthors] = useState<FollowEntry[]>([]);
+  const [items, setItems] = useState<ImageAsset[]>([]);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    void Promise.all([
+      apiFetch("/api/v1/me/following").then((r) => (r.ok ? r.json() : null)),
+      apiFetch("/api/v1/me/feed").then((r) => (r.ok ? r.json() : null))
+    ]).then(([fData, feedData]) => {
+      setAuthors(fData?.following || []);
+      setItems(feedData?.items || []);
+    });
+  }, [user, apiFetch]);
+
+  const activeAsset = selectedIdx !== null ? items[selectedIdx] ?? null : null;
+
+  return (
+    <AppShell>
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold">Following</h1>
+        <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
+          Updates from native and external authors you follow.
+        </p>
+      </div>
+
+      {loading ? null : !user ? (
+        <div
+          className="rounded-3xl border p-8 text-center"
+          style={{
+            backgroundColor: "var(--fb-surface-container)",
+            borderColor: "var(--fb-elevated-surface)"
+          }}
+        >
+          <p className="text-sm font-medium">Sign in to follow authors and view your personalized feed.</p>
+          <Link
+            href={`/${locale}/login`}
+            className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium"
+            style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
+          >
+            Sign in
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {authors.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {authors.map((a) => (
+                <Link
+                  key={a.authorId}
+                  href={
+                    a.provider === "native"
+                      ? `/${locale}/@${encodeURIComponent(a.name)}`
+                      : `/${locale}/author/${encodeURIComponent(a.provider)}/${encodeURIComponent(a.name)}`
+                  }
+                  className="rounded-full border px-3.5 py-1.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: "var(--fb-surface)",
+                    borderColor: "var(--fb-elevated-surface)"
+                  }}
+                >
+                  {a.name} · {a.provider}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {items.length === 0 ? (
+            <div
+              className="rounded-3xl border p-8 text-center text-xs"
+              style={{
+                backgroundColor: "var(--fb-surface-container)",
+                borderColor: "var(--fb-elevated-surface)",
+                color: "var(--fb-text-secondary)"
+              }}
+            >
+              Follow authors from any photo card or profile to populate this feed.
+            </div>
+          ) : (
+            <GalleryView
+              items={items}
+              mode="masonry"
+              likedIds={new Set()}
+              savedIds={new Set()}
+              onOpen={(asset) => setSelectedIdx(items.findIndex((i) => i.id === asset.id))}
+              onToggleLike={() => {}}
+              onToggleSave={() => {}}
+            />
+          )}
+
+          <ImageViewerModal
+            asset={activeAsset}
+            hasPrev={selectedIdx !== null && selectedIdx > 0}
+            hasNext={selectedIdx !== null && selectedIdx < items.length - 1}
+            liked={false}
+            saved={false}
+            onClose={() => setSelectedIdx(null)}
+            onPrev={() => setSelectedIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
+            onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
+            onToggleLike={() => {}}
+            onToggleSave={() => {}}
+          />
+        </div>
+      )}
+    </AppShell>
+  );
+}

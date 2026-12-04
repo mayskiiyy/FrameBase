@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "Framebase",
+    "slogan": "Find your next frame."
+  },
+  "nav": {
+    "discover": "Огляд",
+    "explore": "Категорії",
+    "following": "Підписки",
+    "favorites": "Вибране",
+    "collections": "Колекції",
+    "history": "Історія",
+    "tools": "Інструменти",
+    "upload": "Завантажити фото",
+    "sources": "Джерела",
+    "licenses": "Ліцензії",
+    "profile": "Профіль",
+    "menu": "Меню",
+    "collapse": "Згорнути панель"
+  },
+  "search": {
+    "placeholder": "Пошук фото, музеїв, NASA, Wikimedia...",
+    "submit": "Знайти",
+    "visualSearch": "Візуальний пошук",
+    "filters": "Фільтри",
+    "safeSearch": "Безпечний пошук",
+    "commercialOnly": "Комерційне використання",
+    "orientation": "Орієнтація",
+    "allOrientations": "Будь-яка орієнтація",
+    "landscape": "Горизонтальна",
+    "portrait": "Вертикальна",
+    "square": "Квадратна",
+    "allSources": "Усі джерела",
+    "clearFilters": "Скинути"
+  },
+  "gallery": {
+    "masonry": "Masonry",
+    "justified": "Justified",
+    "grid": "Grid",
+    "loadMore": "Завантажити ще",
+    "loading": "Завантаження зображень...",
+    "endOfResults": "Кінець видачі",
+    "partialBanner": "Частина зовнішніх джерел не відповіла вчасно; показано доступні результати.",
+    "retry": "Повторити",
+    "emptyTitle": "Нічого не знайдено",
+    "emptySubtitle": "Спробуйте інший запит або послабте фільтри."
+  },
+  "viewer": {
+    "aboutImage": "Про зображення",
+    "noDescription": "Початкове джерело не надало опис.",
+    "license": "Ліцензія",
+    "metadata": "Метадані",
+    "attribution": "Копіювати атрибуцію",
+    "copied": "Скопійовано",
+    "download": "Завантажити",
+    "openSource": "Відкрити оригінал",
+    "previous": "Назад",
+    "next": "Далі",
+    "close": "Закрити",
+    "save": "Зберегти",
+    "like": "Вподобати"
+  },
+  "theme": {
+    "light": "Світла",
+    "dark": "Темна",
+    "system": "Системна"
+  }
+}

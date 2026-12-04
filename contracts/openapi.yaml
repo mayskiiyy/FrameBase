@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: Framebase API
+  version: 0.1.0
+  description: Framebase modular monolith API contract
+servers:
+  - url: /api/v1
+paths:
+  /health/live:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /health/ready:
+    get:
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Core storage and dependencies ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessResponse"
+        "503":
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessResponse"
+  /providers:
+    get:
+      summary: List configured image providers and capabilities
+      responses:
+        "200":
+          description: Provider list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [providers]
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProviderInfo"
+  /search:
+    get:
+      summary: Global multi-provider search
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+            default: 24
+      responses:
+        "200":
+          description: Search response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, version, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ReadinessResponse:
+      type: object
+      required: [status, checks, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ready, degraded, unavailable]
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+    ProviderInfo:
+      type: object
+      required: [id, name, enabled, approved, weight]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        enabled:
+          type: boolean
+        approved:
+          type: boolean
+        weight:
+          type: integer
+    LicenseInfo:
+      type: object
+      required: [code, commercialUse, modificationsAllowed, attributionRequired, verified]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        url:
+          type: [string, "null"]
+        commercialUse:
+          type: string
+          enum: [allowed, restricted, unconfirmed]
+        modificationsAllowed:
+          type: string
+          enum: [allowed, share_alike, non_commercial, none, unconfirmed]
+        attributionRequired:
+          type: boolean
+        verified:
+          type: boolean
+    ImageAsset:
+      type: object
+      required:
+        - id
+        - provider
+        - externalId
+        - originalSource
+        - title
+        - thumbnailUrl
+        - previewUrl
+        - originalUrl
+        - sourcePageUrl
+        - license
+        - publicationStatus
+        - fetchedAt
+      properties:
+        id:
+          type: string
+        provider:
+          type: string
+        externalId:
+          type: string
+        originalSource:
+          type: string
+        ownerUserId:
+          type: [string, "null"]
+        title:
+          type: [string, "null"]
+        description:
+          type: [string, "null"]
+        altText:
+          type: [string, "null"]
+        descriptionLanguage:
+          type: [string, "null"]
+        thumbnailUrl:
+          type: string
+        previewUrl:
+          type: string
+        originalUrl:
+          type: string
+        sourcePageUrl:
+          type: string
+        width:
+          type: [integer, "null"]
+        height:
+          type: [integer, "null"]
+        aspectRatio:
+          type: [number, "null"]
+        format:
+          type: [string, "null"]
+        mimeType:
+          type: [string, "null"]
+        fileSize:
+          type: [integer, "null"]
+        authorId:
+          type: [string, "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        categoryIds:
+          type: array
+          items:
+            type: string
+        license:
+          $ref: "#/components/schemas/LicenseInfo"
+        sourceHash:
+          type: [string, "null"]
+        publishedAt:
+          type: [string, "null"]
+        createdAt:
+          type: [string, "null"]
+        updatedAt:
+          type: [string, "null"]
+        maturity:
+          type: string
+          enum: [safe, sensitive, restricted]
+        publicationStatus:
+          type: string
+          enum: [draft, uploading, processing, pending_review, published, rejected, hidden, deleted, failed]
+        fetchedAt:
+          type: string
+          format: date-time
+    SearchResponse:
+      type: object
+      required: [items, nextCursor, hasMore, partial, providerStatuses, appliedFilters, unsupportedFilters, requestId]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageAsset"
+        nextCursor:
+          type: [string, "null"]
+        hasMore:
+          type: boolean
+        partial:
+          type: boolean
+        providerStatuses:
+          type: object
+          additionalProperties:
+            type: string
+        appliedFilters:
+          type: object
+          additionalProperties: true
+        unsupportedFilters:
+          type: array
+          items:
+            type: string
+        requestId:
+          type: string
