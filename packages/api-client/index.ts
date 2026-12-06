@@ -1,6 +1,9 @@
 import type {
   AttributionInfo,
+  CollectionDetailResponse,
+  CollectionSummary,
   HealthResponse,
+  HistoryResponse,
   ImageAsset,
   ProviderInfo,
   ReadinessResponse,
@@ -82,5 +85,17 @@ export class FramebaseClient {
 
   getAttribution(id: string): Promise<AttributionInfo> {
     return this.request<AttributionInfo>(`/api/v1/assets/${encodeURIComponent(id)}/attribution`);
+  }
+
+  listPublicCollections(): Promise<{ items: CollectionSummary[] }> {
+    return this.request<{ items: CollectionSummary[] }>("/api/v1/collections/public");
+  }
+
+  getCollection(id: string): Promise<CollectionDetailResponse> {
+    return this.request<CollectionDetailResponse>(`/api/v1/collections/${encodeURIComponent(id)}`);
+  }
+
+  getHistory(): Promise<HistoryResponse> {
+    return this.request<HistoryResponse>("/api/v1/me/history");
   }
 }

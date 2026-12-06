@@ -44,8 +44,13 @@
 - [x] Protected media serving (`/api/v1/media/{bucket}/{file}`) blocking non-published files from public access.
 - [x] Notifications UI (`/[locale]/notifications`) and Moderation UI (`/[locale]/admin`).
 
-## Phase 9–13 — Subsequent Phases
-- Phase 9: Favorites, Collections, Moodboards & History
+## Phase 9 — Favorites, Collections, Moodboards & History (Completed)
+- [x] SQLite migration `00004_personal_library.sql` (`favorites`, `collections`, `collection_items`, `search_history`, `view_history`, `download_history`).
+- [x] Backend `internal/library` handlers (`GET/PUT/DELETE /me/favorites`, `/me/favorites/sync`, `GET /me/likes`, full Collections & Moodboards CRUD + IDOR checks, `GET/POST/DELETE /me/history`) and expanded `/me/export`.
+- [x] Updated `contracts/openapi.yaml`, `@framebase/shared-types`, and `@framebase/api-client`.
+- [x] Personal library hook (`usePersonalLibrary`), `CollectionPickerModal`, interactive drag-and-drop `MoodboardCanvas`, and full UI for `/favorites`, `/collections`, `/collections/[id]`, `/history`, plus integration in `DiscoverWorkspace`, `FollowingPage`, and `ImageViewerModal`.
+
+## Phase 10–13 — Subsequent Phases
 - Phase 10: Author Studio & Admin Console
 - Phase 11: Designer Tools (Convert, Compress, Palette, Moodboard)
 - Phase 12: On-demand Browser AI (Translation, Smart/Visual Search, Background Removal)

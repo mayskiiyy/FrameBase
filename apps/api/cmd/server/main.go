@@ -15,6 +15,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/mayskiiyy/framebase/apps/api/internal/auth"
 	"github.com/mayskiiyy/framebase/apps/api/internal/authors"
+	"github.com/mayskiiyy/framebase/apps/api/internal/library"
 	"github.com/mayskiiyy/framebase/apps/api/internal/media/processor"
 	"github.com/mayskiiyy/framebase/apps/api/internal/media/storage"
 	"github.com/mayskiiyy/framebase/apps/api/internal/moderation"
@@ -77,6 +78,7 @@ func main() {
 	uploadHandler := uploads.NewHandler(db, localStore, procSvc, searchSvc, limiter)
 	modHandler := moderation.NewHandler(db, searchSvc, limiter)
 	notifHandler := notifications.NewHandler(db)
+	libHandler := library.NewHandler(db, searchSvc)
 
 	router := chi.NewRouter()
 	router.Use(middleware.RequestID)
@@ -104,6 +106,8 @@ func main() {
 
 		r.Get("/authors/{id}", authorHandler.GetAuthor)
 		r.Get("/authors/{id}/assets", authorHandler.GetAuthorAssets)
+		r.Get("/collections/public", libHandler.ListPublicCollections)
+		r.Get("/collections/{id}", libHandler.GetCollection)
 		r.Post("/reports", modHandler.CreateReport)
 
 		r.Group(func(protected chi.Router) {
@@ -120,8 +124,26 @@ func main() {
 			protected.Post("/me/export", userHandler.ExportData)
 			protected.Get("/me/settings", userHandler.GetSettings)
 			protected.Patch("/me/settings", userHandler.UpdateSettings)
+			protected.Get("/me/likes", userHandler.GetLikes)
 			protected.Put("/me/likes/{assetId}", userHandler.PutLike)
 			protected.Delete("/me/likes/{assetId}", userHandler.DeleteLike)
+			protected.Get("/me/favorites", libHandler.ListFavorites)
+			protected.Put("/me/favorites/{assetId}", libHandler.PutFavorite)
+			protected.Delete("/me/favorites/{assetId}", libHandler.DeleteFavorite)
+			protected.Post("/me/favorites/sync", libHandler.SyncFavorites)
+			protected.Get("/me/collections", libHandler.ListMyCollections)
+			protected.Post("/collections", libHandler.CreateCollection)
+			protected.Patch("/collections/{id}", libHandler.UpdateCollection)
+			protected.Delete("/collections/{id}", libHandler.DeleteCollection)
+			protected.Post("/collections/{id}/items", libHandler.AddCollectionItem)
+			protected.Patch("/collections/{id}/items/{itemId}", libHandler.UpdateCollectionItem)
+			protected.Delete("/collections/{id}/items/{itemId}", libHandler.DeleteCollectionItem)
+			protected.Get("/me/history", libHandler.GetHistory)
+			protected.Post("/me/history/search", libHandler.RecordSearch)
+			protected.Post("/me/history/view", libHandler.RecordView)
+			protected.Post("/me/history/download", libHandler.RecordDownload)
+			protected.Delete("/me/history/search/{id}", libHandler.DeleteSearchEntry)
+			protected.Delete("/me/history", libHandler.ClearHistory)
 			protected.Get("/me/notifications", notifHandler.List)
 			protected.Patch("/me/notifications/{id}", notifHandler.MarkRead)
 

@@ -12,6 +12,7 @@ interface PhotoCardProps {
   onOpen: (asset: ImageAsset) => void;
   onToggleLike: (asset: ImageAsset) => void;
   onToggleSave: (asset: ImageAsset) => void;
+  onDownload?: (asset: ImageAsset) => void;
 }
 
 export function PhotoCard({
@@ -21,7 +22,8 @@ export function PhotoCard({
   saved,
   onOpen,
   onToggleLike,
-  onToggleSave
+  onToggleSave,
+  onDownload
 }: PhotoCardProps) {
   const title = asset.title || asset.altText || "Untitled";
   const author = asset.authorName || asset.originalSource;
@@ -85,7 +87,10 @@ export function PhotoCard({
             href={asset.originalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDownload?.(asset);
+            }}
             aria-label="Download"
             className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md"
             style={{

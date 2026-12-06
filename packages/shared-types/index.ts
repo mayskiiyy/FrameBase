@@ -98,3 +98,71 @@ export interface ReadinessResponse {
   checks: Record<string, string>;
   timestamp: string;
 }
+
+export type CollectionVisibility = "private" | "unlisted" | "public";
+export type CollectionKind = "collection" | "moodboard";
+
+export interface CollectionSummary {
+  id: string;
+  ownerUserId: string;
+  ownerUsername: string;
+  ownerDisplayName: string;
+  title: string;
+  description: string;
+  visibility: CollectionVisibility;
+  kind: CollectionKind;
+  coverUrl: string;
+  itemCount: number;
+  previewUrls: string[];
+  isOwner: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CollectionItem {
+  id: string;
+  assetId: string;
+  asset: ImageAsset;
+  note: string;
+  position: number;
+  posX: number;
+  posY: number;
+  width: number;
+  height: number;
+  zIndex: number;
+  addedAt: string;
+}
+
+export interface CollectionDetailResponse {
+  collection: CollectionSummary;
+  items: CollectionItem[];
+}
+
+export interface SearchHistoryEntry {
+  id: string;
+  query: string;
+  filters: Record<string, unknown>;
+  resultCount: number;
+  createdAt: string;
+}
+
+export interface ViewHistoryEntry {
+  assetId: string;
+  asset: ImageAsset;
+  viewedAt: string;
+}
+
+export interface DownloadHistoryEntry {
+  id: string;
+  assetId: string;
+  asset: ImageAsset;
+  format: string;
+  createdAt: string;
+}
+
+export interface HistoryResponse {
+  saveHistory: boolean;
+  searches: SearchHistoryEntry[];
+  views: ViewHistoryEntry[];
+  downloads: DownloadHistoryEntry[];
+}

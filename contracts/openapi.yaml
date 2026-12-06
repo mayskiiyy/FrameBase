@@ -77,6 +77,185 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SearchResponse"
+  /me/likes:
+    get:
+      summary: List liked asset IDs for current user
+      responses:
+        "200":
+          description: Liked asset IDs
+  /me/favorites:
+    get:
+      summary: List saved favorite assets for current user
+      responses:
+        "200":
+          description: Saved favorites
+  /me/favorites/{assetId}:
+    put:
+      summary: Save an asset to favorites
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Favorite saved
+    delete:
+      summary: Remove an asset from favorites
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Favorite removed
+  /me/favorites/sync:
+    post:
+      summary: Import guest favorites into user library
+      responses:
+        "200":
+          description: Sync summary
+  /me/collections:
+    get:
+      summary: List collections and moodboards owned by current user
+      responses:
+        "200":
+          description: User collections
+  /collections/public:
+    get:
+      summary: List public collections and moodboards
+      responses:
+        "200":
+          description: Public collections
+  /collections:
+    post:
+      summary: Create a collection or moodboard
+      responses:
+        "201":
+          description: Collection created
+  /collections/{id}:
+    get:
+      summary: Get collection or moodboard details and items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Collection details
+    patch:
+      summary: Update collection metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Collection updated
+    delete:
+      summary: Delete a collection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Collection deleted
+  /collections/{id}/items:
+    post:
+      summary: Add an asset to a collection or moodboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Item added
+  /collections/{id}/items/{itemId}:
+    patch:
+      summary: Update item note, order, or moodboard coordinates
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Item updated
+    delete:
+      summary: Remove an item from a collection or moodboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Item removed
+  /me/history:
+    get:
+      summary: Get search, view, and download history
+      responses:
+        "200":
+          description: User history
+    delete:
+      summary: Clear user history by type or all
+      responses:
+        "200":
+          description: History cleared
+  /me/history/search:
+    post:
+      summary: Record a search query in history
+      responses:
+        "201":
+          description: Search recorded
+  /me/history/view:
+    post:
+      summary: Record an asset view in history
+      responses:
+        "201":
+          description: View recorded
+  /me/history/download:
+    post:
+      summary: Record an asset download in history
+      responses:
+        "201":
+          description: Download recorded
+  /me/history/search/{id}:
+    delete:
+      summary: Delete a single search history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entry deleted
 components:
   schemas:
     HealthResponse:
@@ -249,3 +428,68 @@ components:
             type: string
         requestId:
           type: string
+    CollectionSummary:
+      type: object
+      required: [id, ownerUserId, title, visibility, kind, itemCount, isOwner, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        ownerUserId:
+          type: string
+        ownerUsername:
+          type: string
+        ownerDisplayName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        visibility:
+          type: string
+          enum: [private, unlisted, public]
+        kind:
+          type: string
+          enum: [collection, moodboard]
+        coverUrl:
+          type: string
+        itemCount:
+          type: integer
+        previewUrls:
+          type: array
+          items:
+            type: string
+        isOwner:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CollectionItem:
+      type: object
+      required: [id, assetId, asset, note, position, posX, posY, width, height, zIndex, addedAt]
+      properties:
+        id:
+          type: string
+        assetId:
+          type: string
+        asset:
+          $ref: "#/components/schemas/ImageAsset"
+        note:
+          type: string
+        position:
+          type: integer
+        posX:
+          type: number
+        posY:
+          type: number
+        width:
+          type: number
+        height:
+          type: number
+        zIndex:
+          type: integer
+        addedAt:
+          type: string
+          format: date-time

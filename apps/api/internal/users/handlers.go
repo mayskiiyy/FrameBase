@@ -206,10 +206,38 @@ func (h *Handler) ExportData(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	favorites := make([]string, 0)
+	if rows, err := h.db.QueryContext(r.Context(), `SELECT asset_id FROM favorites WHERE user_id = ?`, p.ID); err == nil {
+		defer func() { _ = rows.Close() }()
+		for rows.Next() {
+			var id string
+			if rows.Scan(&id) == nil {
+				favorites = append(favorites, id)
+			}
+		}
+	}
+	collections := make([]map[string]any, 0)
+	if rows, err := h.db.QueryContext(r.Context(), `SELECT id, title, kind, visibility, created_at FROM collections WHERE owner_user_id = ?`, p.ID); err == nil {
+		defer func() { _ = rows.Close() }()
+		for rows.Next() {
+			var cid, title, kind, vis, created string
+			if rows.Scan(&cid, &title, &kind, &vis, &created) == nil {
+				collections = append(collections, map[string]any{
+					"id":         cid,
+					"title":      title,
+					"kind":       kind,
+					"visibility": vis,
+					"createdAt":  created,
+				})
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"user":      p,
-		"following": follows,
-		"likes":     likes,
+		"user":        p,
+		"following":   follows,
+		"likes":       likes,
+		"favorites":   favorites,
+		"collections": collections,
 	})
 }
 
@@ -232,6 +260,25 @@ func (h *Handler) DeleteMe(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 	})
 	writeJSON(w, http.StatusOK, map[string]any{"deleted": true})
+}
+
+func (h *Handler) GetLikes(w http.ResponseWriter, r *http.Request) {
+	p, ok := auth.PrincipalFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "authentication required")
+		return
+	}
+	assetIDs := make([]string, 0)
+	if rows, err := h.db.QueryContext(r.Context(), `SELECT asset_id FROM likes WHERE user_id = ? ORDER BY created_at DESC LIMIT 500`, p.ID); err == nil {
+		defer func() { _ = rows.Close() }()
+		for rows.Next() {
+			var id string
+			if rows.Scan(&id) == nil {
+				assetIDs = append(assetIDs, id)
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"assetIds": assetIDs})
 }
 
 func (h *Handler) PutLike(w http.ResponseWriter, r *http.Request) {

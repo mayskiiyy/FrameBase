@@ -12,6 +12,7 @@ import {
   Download,
   ExternalLink,
   Flag,
+  FolderPlus,
   Heart,
   QrCode,
   X,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import type { ImageAsset } from "@framebase/shared-types";
 import { QRCodeBadge } from "@/components/image-viewer/QRCodeBadge";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 interface ImageViewerModalProps {
   asset: ImageAsset | null;
@@ -32,6 +34,8 @@ interface ImageViewerModalProps {
   onNext: () => void;
   onToggleLike: (asset: ImageAsset) => void;
   onToggleSave: (asset: ImageAsset) => void;
+  onOpenCollectionPicker?: (asset: ImageAsset) => void;
+  onRecordDownload?: (asset: ImageAsset) => void;
 }
 
 export function ImageViewerModal({
@@ -44,10 +48,13 @@ export function ImageViewerModal({
   onPrev,
   onNext,
   onToggleLike,
-  onToggleSave
+  onToggleSave,
+  onOpenCollectionPicker,
+  onRecordDownload
 }: ImageViewerModalProps) {
   const t = useTranslations("viewer");
   const locale = useLocale();
+  const { apiFetch } = useAuth();
   const [zoomed, setZoomed] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [reported, setReported] = useState(false);
@@ -245,10 +252,26 @@ export function ImageViewerModal({
               <span>{t("save")}</span>
             </button>
 
+            {onOpenCollectionPicker && (
+              <button
+                type="button"
+                onClick={() => onOpenCollectionPicker(asset)}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--fb-surface-container)",
+                  borderColor: "var(--fb-elevated-surface)"
+                }}
+              >
+                <FolderPlus className="h-3.5 w-3.5" />
+                <span>Collect</span>
+              </button>
+            )}
+
             <a
               href={asset.originalUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => onRecordDownload?.(asset)}
               className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium"
               style={{
                 backgroundColor: "var(--fb-primary)",
@@ -285,9 +308,8 @@ export function ImageViewerModal({
               type="button"
               disabled={reported}
               onClick={async () => {
-                await fetch("/api/v1/reports", {
+                await apiFetch("/api/v1/reports", {
                   method: "POST",
-                  headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ assetId: asset.id, reason: "user_report" })
                 });
                 setReported(true);

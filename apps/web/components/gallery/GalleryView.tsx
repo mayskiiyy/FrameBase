@@ -11,6 +11,7 @@ interface GalleryViewProps {
   onOpen: (asset: ImageAsset) => void;
   onToggleLike: (asset: ImageAsset) => void;
   onToggleSave: (asset: ImageAsset) => void;
+  onDownload?: (asset: ImageAsset) => void;
 }
 
 export function GalleryView({
@@ -20,7 +21,8 @@ export function GalleryView({
   savedIds,
   onOpen,
   onToggleLike,
-  onToggleSave
+  onToggleSave,
+  onDownload
 }: GalleryViewProps) {
   if (mode === "masonry") {
     return (
@@ -35,6 +37,7 @@ export function GalleryView({
               onOpen={onOpen}
               onToggleLike={onToggleLike}
               onToggleSave={onToggleSave}
+              onDownload={onDownload}
             />
           </div>
         ))}

@@ -7,6 +7,8 @@ import type { ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
 import { GalleryView } from "@/components/gallery/GalleryView";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
+import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
+import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 interface FollowEntry {
@@ -18,9 +20,21 @@ interface FollowEntry {
 export default function FollowingPage() {
   const locale = useLocale();
   const { user, loading, apiFetch } = useAuth();
+  const {
+    likedIds,
+    savedIds,
+    collections,
+    toggleLike,
+    toggleSave,
+    createCollection,
+    addToCollection,
+    recordView,
+    recordDownload
+  } = usePersonalLibrary();
   const [authors, setAuthors] = useState<FollowEntry[]>([]);
   const [items, setItems] = useState<ImageAsset[]>([]);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -100,11 +114,15 @@ export default function FollowingPage() {
             <GalleryView
               items={items}
               mode="masonry"
-              likedIds={new Set()}
-              savedIds={new Set()}
-              onOpen={(asset) => setSelectedIdx(items.findIndex((i) => i.id === asset.id))}
-              onToggleLike={() => {}}
-              onToggleSave={() => {}}
+              likedIds={likedIds}
+              savedIds={savedIds}
+              onOpen={(asset) => {
+                setSelectedIdx(items.findIndex((i) => i.id === asset.id));
+                void recordView(asset);
+              }}
+              onToggleLike={(asset) => void toggleLike(asset)}
+              onToggleSave={(asset) => void toggleSave(asset)}
+              onDownload={(asset) => void recordDownload(asset)}
             />
           )}
 
@@ -112,14 +130,26 @@ export default function FollowingPage() {
             asset={activeAsset}
             hasPrev={selectedIdx !== null && selectedIdx > 0}
             hasNext={selectedIdx !== null && selectedIdx < items.length - 1}
-            liked={false}
-            saved={false}
+            liked={activeAsset ? likedIds.has(activeAsset.id) : false}
+            saved={activeAsset ? savedIds.has(activeAsset.id) : false}
             onClose={() => setSelectedIdx(null)}
             onPrev={() => setSelectedIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
             onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
-            onToggleLike={() => {}}
-            onToggleSave={() => {}}
+            onToggleLike={(asset) => void toggleLike(asset)}
+            onToggleSave={(asset) => void toggleSave(asset)}
+            onOpenCollectionPicker={(asset) => setPickerAsset(asset)}
+            onRecordDownload={(asset) => void recordDownload(asset)}
           />
+
+          {pickerAsset && (
+            <CollectionPickerModal
+              asset={pickerAsset}
+              collections={collections}
+              onClose={() => setPickerAsset(null)}
+              onAdd={addToCollection}
+              onCreate={createCollection}
+            />
+          )}
         </div>
       )}
     </AppShell>

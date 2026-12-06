@@ -1,37 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Bookmark, Trash2 } from "lucide-react";
-import type { ImageAsset } from "@framebase/shared-types";
+import { useMemo, useState } from "react";
+import { Bookmark, Download, FolderPlus, LayoutGrid, Rows3, Sparkles, Trash2 } from "lucide-react";
+import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
 import { GalleryView } from "@/components/gallery/GalleryView";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
+import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
+import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
 
 export default function FavoritesPage() {
-  const [items, setItems] = useState<ImageAsset[]>([]);
+  const {
+    user,
+    loading,
+    favorites,
+    likedIds,
+    savedIds,
+    collections,
+    guestFavCount,
+    toggleLike,
+    toggleSave,
+    syncGuestFavorites,
+    createCollection,
+    addToCollection,
+    recordView,
+    recordDownload
+  } = usePersonalLibrary();
+
+  const [mode, setMode] = useState<GalleryMode>("masonry");
+  const [filterText, setFilterText] = useState("");
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
+  const [syncNotice, setSyncNotice] = useState("");
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("fb-guest-favorites");
-      if (raw) {
-        setItems(JSON.parse(raw) as ImageAsset[]);
-      }
-    } catch {
-      setItems([]);
-    }
-  }, []);
-
-  function removeFavorite(asset: ImageAsset) {
-    setItems((prev) => {
-      const next = prev.filter((item) => item.id !== asset.id);
-      localStorage.setItem("fb-guest-favorites", JSON.stringify(next));
-      return next;
+  const filtered = useMemo(() => {
+    const q = filterText.trim().toLowerCase();
+    if (!q) return favorites;
+    return favorites.filter((item) => {
+      const hay = `${item.title || ""} ${item.altText || ""} ${item.authorName || ""} ${item.provider} ${item.tags.join(" ")}`.toLowerCase();
+      return hay.includes(q);
     });
-  }
+  }, [favorites, filterText]);
 
   function exportJSON() {
-    const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -40,33 +52,127 @@ export default function FavoritesPage() {
     URL.revokeObjectURL(url);
   }
 
-  const activeAsset = selectedIdx !== null ? items[selectedIdx] ?? null : null;
+  async function handleImportGuest() {
+    const count = await syncGuestFavorites();
+    setSyncNotice(`Imported ${count} saved frames to your account.`);
+  }
+
+  const activeAsset = selectedIdx !== null ? filtered[selectedIdx] ?? null : null;
 
   return (
     <AppShell>
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Favorites</h1>
           <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Personal visual library ({items.length})
+            Personal visual library ({favorites.length}) · Separate from Likes
           </p>
         </div>
-        {items.length > 0 && (
-          <button
-            type="button"
-            onClick={exportJSON}
-            className="rounded-xl border px-3.5 py-2 text-xs font-medium"
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            placeholder="Filter favorites..."
+            className="rounded-xl border px-3 py-1.5 text-xs outline-none"
+            style={{
+              backgroundColor: "var(--fb-surface)",
+              borderColor: "var(--fb-elevated-surface)"
+            }}
+          />
+
+          <div
+            className="inline-flex rounded-xl border p-0.5"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)"
             }}
           >
-            Export JSON
-          </button>
-        )}
+            {(
+              [
+                { id: "masonry", Icon: LayoutGrid, label: "Masonry" },
+                { id: "justified", Icon: Rows3, label: "Justified" },
+                { id: "grid", Icon: Sparkles, label: "Grid" }
+              ] as const
+            ).map(({ id, Icon, label }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setMode(id)}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
+                style={{
+                  backgroundColor: mode === id ? "var(--fb-primary-container)" : "transparent",
+                  color: mode === id ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
+                }}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          {favorites.length > 0 && (
+            <button
+              type="button"
+              onClick={exportJSON}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium"
+              style={{
+                backgroundColor: "var(--fb-surface)",
+                borderColor: "var(--fb-elevated-surface)"
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Export JSON</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {items.length === 0 ? (
+      {user && guestFavCount > 0 && (
+        <div
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+          style={{
+            backgroundColor: "var(--fb-primary-container)",
+            borderColor: "var(--fb-elevated-surface)",
+            color: "var(--fb-on-primary-container)"
+          }}
+        >
+          <span>You have {guestFavCount} locally saved browser bookmarks ready to sync.</span>
+          <button
+            type="button"
+            onClick={() => void handleImportGuest()}
+            className="rounded-xl px-3 py-1.5 font-medium"
+            style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
+          >
+            Import to account
+          </button>
+        </div>
+      )}
+
+      {syncNotice && (
+        <div
+          className="mb-4 rounded-2xl px-4 py-2.5 text-xs"
+          style={{
+            backgroundColor: "var(--fb-surface-container)",
+            color: "var(--fb-text-primary)"
+          }}
+        >
+          {syncNotice}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div
+              key={i}
+              className="aspect-[4/5] animate-pulse rounded-2xl"
+              style={{ backgroundColor: "var(--fb-surface-container)" }}
+            />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
         <div
           className="rounded-3xl border p-10 text-center"
           style={{
@@ -75,30 +181,35 @@ export default function FavoritesPage() {
           }}
         >
           <Bookmark className="mx-auto mb-3 h-7 w-7" style={{ color: "var(--fb-primary)" }} />
-          <p className="text-sm font-medium">No saved frames yet</p>
+          <p className="text-sm font-medium">
+            {favorites.length === 0 ? "No saved frames yet" : "No favorites match your filter"}
+          </p>
           <p className="mt-1 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Bookmark photos from Discover or Search to build your library.
+            Bookmark photos from Discover or Search to build your personal visual library.
           </p>
         </div>
       ) : (
         <GalleryView
-          items={items}
-          mode="masonry"
-          likedIds={new Set()}
-          savedIds={new Set(items.map((i) => i.id))}
-          onOpen={(asset) => setSelectedIdx(items.findIndex((i) => i.id === asset.id))}
-          onToggleLike={() => {}}
-          onToggleSave={removeFavorite}
+          items={filtered}
+          mode={mode}
+          likedIds={likedIds}
+          savedIds={savedIds}
+          onOpen={(asset) => {
+            setSelectedIdx(filtered.findIndex((i) => i.id === asset.id));
+            void recordView(asset);
+          }}
+          onToggleLike={(asset) => void toggleLike(asset)}
+          onToggleSave={(asset) => void toggleSave(asset)}
         />
       )}
 
-      {items.length > 0 && (
+      {!user && favorites.length > 0 && (
         <div className="mt-6 flex justify-end">
           <button
             type="button"
             onClick={() => {
               localStorage.removeItem("fb-guest-favorites");
-              setItems([]);
+              window.location.reload();
             }}
             className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs"
             style={{ color: "var(--fb-error)" }}
@@ -109,18 +220,47 @@ export default function FavoritesPage() {
         </div>
       )}
 
+      {activeAsset && (
+        <div className="fixed bottom-4 left-4 z-[55] hidden sm:block">
+          <button
+            type="button"
+            onClick={() => setPickerAsset(activeAsset)}
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium shadow-lg"
+            style={{
+              backgroundColor: "var(--fb-surface)",
+              borderColor: "var(--fb-elevated-surface)"
+            }}
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+            <span>Add to Collection</span>
+          </button>
+        </div>
+      )}
+
       <ImageViewerModal
         asset={activeAsset}
         hasPrev={selectedIdx !== null && selectedIdx > 0}
-        hasNext={selectedIdx !== null && selectedIdx < items.length - 1}
-        liked={false}
-        saved={true}
+        hasNext={selectedIdx !== null && selectedIdx < filtered.length - 1}
+        liked={activeAsset ? likedIds.has(activeAsset.id) : false}
+        saved={activeAsset ? savedIds.has(activeAsset.id) : false}
         onClose={() => setSelectedIdx(null)}
         onPrev={() => setSelectedIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
-        onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
-        onToggleLike={() => {}}
-        onToggleSave={removeFavorite}
+        onNext={() => setSelectedIdx((i) => (i !== null && i < filtered.length - 1 ? i + 1 : i))}
+        onToggleLike={(asset) => void toggleLike(asset)}
+        onToggleSave={(asset) => void toggleSave(asset)}
+        onOpenCollectionPicker={(asset) => setPickerAsset(asset)}
+        onRecordDownload={(asset) => void recordDownload(asset)}
       />
+
+      {pickerAsset && (
+        <CollectionPickerModal
+          asset={pickerAsset}
+          collections={collections}
+          onClose={() => setPickerAsset(null)}
+          onAdd={addToCollection}
+          onCreate={createCollection}
+        />
+      )}
     </AppShell>
   );
 }

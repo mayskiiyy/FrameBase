@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Compass } from "lucide-react";
@@ -11,6 +11,8 @@ import { FilterBar, type ActiveFilters } from "@/components/search/FilterBar";
 import { GallerySkeleton, GalleryView } from "@/components/gallery/GalleryView";
 import { InfiniteFeed } from "@/components/infinite-scroll/InfiniteFeed";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
+import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
+import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
 
 const CATEGORIES = [
   { id: "", label: "All" },
@@ -41,28 +43,28 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     safeSearch: true
   });
 
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [returnPath, setReturnPath] = useState<string>("");
+  const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
+  const lastRecordedSearch = useRef<string>("");
+
+  const {
+    likedIds,
+    savedIds,
+    collections,
+    toggleLike,
+    toggleSave,
+    createCollection,
+    addToCollection,
+    recordSearch,
+    recordView,
+    recordDownload
+  } = usePersonalLibrary();
 
   useEffect(() => {
     const storedMode = localStorage.getItem("fb-gallery-mode");
     if (storedMode === "masonry" || storedMode === "justified" || storedMode === "grid") {
       setMode(storedMode);
-    }
-    try {
-      const rawFav = localStorage.getItem("fb-guest-favorites");
-      if (rawFav) {
-        const parsed = JSON.parse(rawFav) as ImageAsset[];
-        setSavedIds(new Set(parsed.map((p) => p.id)));
-      }
-      const rawLikes = localStorage.getItem("fb-guest-likes");
-      if (rawLikes) {
-        setLikedIds(new Set(JSON.parse(rawLikes) as string[]));
-      }
-    } catch {
-      setSavedIds(new Set());
     }
   }, []);
 
@@ -117,15 +119,26 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
 
   const hasPartial = Boolean(data?.pages.some((p) => p.partial));
 
+  useEffect(() => {
+    const trimmed = query.trim();
+    const firstPage = data?.pages?.[0];
+    if (!trimmed || !firstPage) return;
+    const signature = JSON.stringify({ q: trimmed, filters });
+    if (lastRecordedSearch.current === signature) return;
+    lastRecordedSearch.current = signature;
+    void recordSearch(trimmed, { ...filters }, firstPage.items.length);
+  }, [query, filters, data, recordSearch]);
+
   const handleOpenAsset = useCallback(
     (asset: ImageAsset) => {
       const idx = items.findIndex((i) => i.id === asset.id);
       if (idx < 0) return;
       setReturnPath(window.location.pathname + window.location.search);
       setSelectedIdx(idx);
+      void recordView(asset);
       window.history.pushState({ modalAsset: asset.id }, "", `/${locale}/image/${encodeURIComponent(asset.id)}`);
     },
-    [items, locale]
+    [items, locale, recordView]
   );
 
   const handleCloseModal = useCallback(() => {
@@ -135,39 +148,19 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     }
   }, [returnPath]);
 
-  const handleToggleLike = useCallback((asset: ImageAsset) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(asset.id)) {
-        next.delete(asset.id);
-      } else {
-        next.add(asset.id);
-      }
-      localStorage.setItem("fb-guest-likes", JSON.stringify(Array.from(next)));
-      return next;
-    });
-  }, []);
+  const handleToggleLike = useCallback(
+    (asset: ImageAsset) => {
+      void toggleLike(asset);
+    },
+    [toggleLike]
+  );
 
-  const handleToggleSave = useCallback((asset: ImageAsset) => {
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      let stored: ImageAsset[] = [];
-      try {
-        stored = JSON.parse(localStorage.getItem("fb-guest-favorites") || "[]") as ImageAsset[];
-      } catch {
-        stored = [];
-      }
-      if (next.has(asset.id)) {
-        next.delete(asset.id);
-        stored = stored.filter((s) => s.id !== asset.id);
-      } else {
-        next.add(asset.id);
-        stored = [asset, ...stored.filter((s) => s.id !== asset.id)].slice(0, 200);
-      }
-      localStorage.setItem("fb-guest-favorites", JSON.stringify(stored));
-      return next;
-    });
-  }, []);
+  const handleToggleSave = useCallback(
+    (asset: ImageAsset) => {
+      void toggleSave(asset);
+    },
+    [toggleSave]
+  );
 
   const activeAsset = selectedIdx !== null ? items[selectedIdx] ?? null : null;
 
@@ -239,6 +232,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
             onOpen={handleOpenAsset}
             onToggleLike={handleToggleLike}
             onToggleSave={handleToggleSave}
+            onDownload={(asset) => void recordDownload(asset)}
           />
           <InfiniteFeed
             hasMore={Boolean(hasNextPage)}
@@ -261,7 +255,19 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
         onToggleLike={handleToggleLike}
         onToggleSave={handleToggleSave}
+        onOpenCollectionPicker={(asset) => setPickerAsset(asset)}
+        onRecordDownload={(asset) => void recordDownload(asset)}
       />
+
+      {pickerAsset && (
+        <CollectionPickerModal
+          asset={pickerAsset}
+          collections={collections}
+          onClose={() => setPickerAsset(null)}
+          onAdd={addToCollection}
+          onCreate={createCollection}
+        />
+      )}
     </AppShell>
   );
 }
