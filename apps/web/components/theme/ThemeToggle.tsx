@@ -2,30 +2,45 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useAuth } from "@/components/auth/AuthProvider";
+
+function resolveStoredTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "dark";
+  const stored = localStorage.getItem("fb-theme");
+  if (stored === "light" || stored === "dark") {
+    return stored;
+  }
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const initial = prefersDark ? "dark" : "light";
+  localStorage.setItem("fb-theme", initial);
+  return initial;
+}
 
 export function ThemeToggle() {
   const t = useTranslations("theme");
+  const locale = useLocale();
+  const { user, apiFetch } = useAuth();
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem("fb-theme");
-    if (stored === "light" || stored === "dark") {
-      setTheme(stored);
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const initial = prefersDark ? "dark" : "light";
-      setTheme(initial);
-      localStorage.setItem("fb-theme", initial);
-    }
+    const resolved = resolveStoredTheme();
+    setTheme(resolved);
+    document.documentElement.classList.toggle("dark", resolved === "dark");
     setMounted(true);
-  }, []);
+  }, [locale]);
 
   function applyTheme(next: "light" | "dark") {
     setTheme(next);
     localStorage.setItem("fb-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
+    if (user) {
+      void apiFetch("/api/v1/me/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ theme: next })
+      });
+    }
   }
 
   function toggleTheme() {

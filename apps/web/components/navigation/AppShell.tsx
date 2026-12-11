@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import {
   Bell,
   Bookmark,
   Compass,
+  Database,
   FolderHeart,
   Grid,
   History,
@@ -16,6 +17,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Scale,
   Search,
   Settings,
   ShieldCheck,
@@ -29,6 +31,10 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { FramebaseLogo } from "@/components/brand/FramebaseLogo";
+import {
+  readStoredSidebarCollapsed,
+  writeStoredSidebarCollapsed
+} from "@/components/preferences/preferences";
 
 interface AppShellProps {
   children: ReactNode;
@@ -45,15 +51,31 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState(initialQuery);
 
+  useEffect(() => {
+    setCollapsed(readStoredSidebarCollapsed());
+  }, []);
+
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      writeStoredSidebarCollapsed(next);
+      return next;
+    });
+  }
+
   const navItems = [
-    { href: `/${locale}`, label: t("nav.discover"), Icon: Compass },
-    { href: `/${locale}/explore`, label: t("nav.explore"), Icon: Grid },
-    { href: `/${locale}/following`, label: t("nav.following"), Icon: Users },
-    { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark },
-    { href: `/${locale}/collections`, label: t("nav.collections"), Icon: FolderHeart },
-    { href: `/${locale}/history`, label: t("nav.history"), Icon: History },
-    { href: `/${locale}/tools`, label: t("nav.tools"), Icon: Wrench }
-  ];
+    { href: `/${locale}`, label: t("nav.discover"), Icon: Compass, authOnly: false },
+    { href: `/${locale}/explore`, label: t("nav.explore"), Icon: Grid, authOnly: false },
+    { href: `/${locale}/following`, label: t("nav.following"), Icon: Users, authOnly: false },
+    { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark, authOnly: true },
+    { href: `/${locale}/collections`, label: t("nav.collections"), Icon: FolderHeart, authOnly: true },
+    { href: `/${locale}/history`, label: t("nav.history"), Icon: History, authOnly: true },
+    { href: `/${locale}/tools`, label: t("nav.tools"), Icon: Wrench, authOnly: true }
+  ].filter((item) => !item.authOnly || Boolean(user));
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -75,16 +97,29 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
           borderColor: "var(--fb-elevated-surface)"
         }}
       >
-        <div className="flex h-16 items-center justify-between px-4">
-          <Link href={`/${locale}`} className="group flex items-center gap-2.5 overflow-hidden">
-            <FramebaseLogo size={36} className="group-hover:scale-105" />
-            {!collapsed && <span className="text-base font-semibold tracking-tight transition-colors group-hover:text-[var(--fb-primary)]">{t("brand.name")}</span>}
+        <div
+          className={`flex items-center ${
+            collapsed ? "flex-col gap-2 py-3" : "h-16 justify-between px-4"
+          }`}
+        >
+          <Link
+            href={`/${locale}`}
+            title={t("brand.name")}
+            className="group flex items-center gap-2.5 overflow-hidden"
+          >
+            <FramebaseLogo size={collapsed ? 32 : 36} className="group-hover:scale-105" />
+            {!collapsed && (
+              <span className="text-base font-semibold tracking-tight transition-colors group-hover:text-[var(--fb-primary)]">
+                {t("brand.name")}
+              </span>
+            )}
           </Link>
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={toggleCollapsed}
             aria-label={t("nav.collapse")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 hover:bg-[var(--fb-surface-container)] hover:text-[var(--fb-text-primary)] active:scale-95"
+            title={t("nav.collapse")}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-150 hover:bg-[var(--fb-surface-container)] hover:text-[var(--fb-text-primary)] active:scale-95"
             style={{ color: "var(--fb-text-secondary)" }}
           >
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -98,7 +133,10 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
               <Link
                 key={href}
                 href={href}
-                className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
+                title={collapsed ? label : undefined}
+                className={`group flex items-center rounded-xl py-2.5 text-sm font-medium transition-all duration-150 hover:bg-[var(--fb-surface-container)] active:scale-[0.98] ${
+                  collapsed ? "justify-center px-0" : "gap-3 px-3"
+                }`}
                 style={{
                   backgroundColor: active ? "var(--fb-primary-container)" : undefined,
                   color: active ? "var(--fb-on-primary-container)" : "var(--fb-text-primary)"
@@ -116,7 +154,10 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
             <>
               <Link
                 href={`/${locale}/studio`}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                title={collapsed ? t("nav.studio") : undefined}
+                className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+                  collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+                }`}
                 style={{ color: "var(--fb-text-primary)" }}
               >
                 <LayoutDashboard className="h-4 w-4 shrink-0" />
@@ -124,7 +165,10 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
               </Link>
               <Link
                 href={`/${locale}/notifications`}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                title={collapsed ? t("nav.notifications") : undefined}
+                className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+                  collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+                }`}
                 style={{ color: "var(--fb-text-primary)" }}
               >
                 <Bell className="h-4 w-4 shrink-0" />
@@ -133,7 +177,10 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
               {(user.role === "moderator" || user.role === "admin") && (
                 <Link
                   href={`/${locale}/admin`}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2"
+                  title={collapsed ? t("nav.moderation") : undefined}
+                  className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+                    collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+                  }`}
                   style={{ color: "var(--fb-primary)" }}
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
@@ -144,7 +191,10 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
           )}
           <Link
             href={`/${locale}/settings`}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
+            title={collapsed ? t("nav.settings") : undefined}
+            className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+            }`}
             style={{
               backgroundColor: pathname === `/${locale}/settings` ? "var(--fb-primary-container)" : "transparent",
               color: pathname === `/${locale}/settings` ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
@@ -155,17 +205,31 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
           </Link>
           <Link
             href={`/${locale}/sources`}
-            className="block rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
-            style={{ color: "var(--fb-text-secondary)" }}
+            title={collapsed ? t("nav.sources") : undefined}
+            className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+            }`}
+            style={{
+              backgroundColor: pathname === `/${locale}/sources` ? "var(--fb-primary-container)" : "transparent",
+              color: pathname === `/${locale}/sources` ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
+            }}
           >
-            {collapsed ? "API" : t("nav.sources")}
+            <Database className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>{t("nav.sources")}</span>}
           </Link>
           <Link
             href={`/${locale}/licenses`}
-            className="block rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
-            style={{ color: "var(--fb-text-secondary)" }}
+            title={collapsed ? t("nav.licenses") : undefined}
+            className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+            }`}
+            style={{
+              backgroundColor: pathname === `/${locale}/licenses` ? "var(--fb-primary-container)" : "transparent",
+              color: pathname === `/${locale}/licenses` ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
+            }}
           >
-            {collapsed ? "CC" : t("nav.licenses")}
+            <Scale className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>{t("nav.licenses")}</span>}
           </Link>
         </div>
       </aside>
@@ -195,18 +259,20 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 placeholder={t("search.placeholder")}
                 className="w-full bg-transparent text-sm outline-none"
               />
-              <Link
-                href={`/${locale}/tools`}
-                aria-label={t("search.visualSearch")}
-                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1 text-xs font-medium transition-all duration-150 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
-                style={{
-                  backgroundColor: "var(--fb-primary-container)",
-                  color: "var(--fb-on-primary-container)"
-                }}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{t("search.visualSearch")}</span>
-              </Link>
+              {user && (
+                <Link
+                  href={`/${locale}/tools`}
+                  aria-label={t("search.visualSearch")}
+                  className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1 text-xs font-medium transition-all duration-150 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
+                  style={{
+                    backgroundColor: "var(--fb-primary-container)",
+                    color: "var(--fb-on-primary-container)"
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{t("search.visualSearch")}</span>
+                </Link>
+              )}
             </form>
 
             <Link
@@ -279,7 +345,9 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
         {[
           { href: `/${locale}`, label: t("nav.discover"), Icon: Compass },
           { href: `/${locale}/search`, label: t("search.submit"), Icon: Search },
-          { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark },
+          user
+            ? { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark }
+            : { href: `/${locale}/explore`, label: t("nav.explore"), Icon: Grid },
           {
             href: user ? `/${locale}/@${user.username}` : `/${locale}/login`,
             label: t("nav.profile"),

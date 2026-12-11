@@ -1,14 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Bookmark, Download, FolderPlus, LayoutGrid, Rows3, Sparkles, Trash2 } from "lucide-react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
+import { AuthGate } from "@/components/auth/AuthGate";
 import { GalleryView } from "@/components/gallery/GalleryView";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
 import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
+import {
+  readStoredGalleryMode,
+  writeStoredGalleryMode
+} from "@/components/preferences/preferences";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function FavoritesPage() {
   const t = useTranslations("favorites");
@@ -31,11 +37,27 @@ export default function FavoritesPage() {
     recordDownload
   } = usePersonalLibrary();
 
+  const { apiFetch } = useAuth();
   const [mode, setMode] = useState<GalleryMode>("masonry");
   const [filterText, setFilterText] = useState("");
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
   const [syncNotice, setSyncNotice] = useState("");
+
+  useEffect(() => {
+    setMode(readStoredGalleryMode());
+  }, []);
+
+  function updateMode(next: GalleryMode) {
+    setMode(next);
+    writeStoredGalleryMode(next);
+    if (user) {
+      void apiFetch("/api/v1/me/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ galleryMode: next })
+      });
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = filterText.trim().toLowerCase();
@@ -65,6 +87,7 @@ export default function FavoritesPage() {
 
   return (
     <AppShell>
+      <AuthGate>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -103,7 +126,7 @@ export default function FavoritesPage() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setMode(id)}
+                onClick={() => updateMode(id)}
                 className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 hover:text-[var(--fb-text-primary)]"
                 style={{
                   backgroundColor: mode === id ? "var(--fb-primary-container)" : "transparent",
@@ -265,6 +288,7 @@ export default function FavoritesPage() {
           onCreate={createCollection}
         />
       )}
+      </AuthGate>
     </AppShell>
   );
 }

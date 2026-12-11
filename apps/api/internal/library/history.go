@@ -188,7 +188,7 @@ func (h *Handler) RecordView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req recordViewReq
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 48*1024)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", "invalid request body")
 		return
 	}
@@ -226,7 +226,7 @@ func (h *Handler) RecordDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req recordDownloadReq
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 48*1024)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_json", "invalid request body")
 		return
 	}

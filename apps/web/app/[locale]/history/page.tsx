@@ -3,17 +3,60 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Clock, Download, Eye, Search, Trash2 } from "lucide-react";
+import { Clock, Download, Eye, ImageOff, Search, Trash2 } from "lucide-react";
 import type { HistoryResponse, ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
+import { AuthGate } from "@/components/auth/AuthGate";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
 import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
 import {
-  readGuestHistory,
-  usePersonalLibrary,
-  writeGuestHistory
+  usePersonalLibrary
 } from "@/components/library/usePersonalLibrary";
+import { writeStoredSaveHistory } from "@/components/preferences/preferences";
 import { useAuth } from "@/components/auth/AuthProvider";
+
+function HistoryThumb({
+  src,
+  fallbackSrc,
+  alt,
+  className
+}: {
+  src?: string;
+  fallbackSrc?: string;
+  alt: string;
+  className: string;
+}) {
+  const [currentSrc, setCurrentSrc] = useState(src || fallbackSrc || "");
+  const [failed, setFailed] = useState(!(src || fallbackSrc));
+
+  if (failed || !currentSrc) {
+    return (
+      <div
+        className={`flex items-center justify-center ${className}`}
+        style={{ backgroundColor: "var(--fb-surface-container)", color: "var(--fb-text-secondary)" }}
+      >
+        <ImageOff className="h-5 w-5 opacity-50" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={currentSrc}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        if (fallbackSrc && currentSrc !== fallbackSrc) {
+          setCurrentSrc(fallbackSrc);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className={className}
+    />
+  );
+}
 
 export default function HistoryPage() {
   const locale = useLocale();
@@ -44,15 +87,17 @@ export default function HistoryPage() {
 
   const loadHistory = useCallback(async () => {
     if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
-      if (!user) {
-        setHistory(readGuestHistory());
-        return;
-      }
       const res = await apiFetch("/api/v1/me/history");
       if (res.ok) {
-        setHistory((await res.json()) as HistoryResponse);
+        const data = (await res.json()) as HistoryResponse;
+        setHistory(data);
+        writeStoredSaveHistory(data.saveHistory);
       }
     } finally {
       setLoading(false);
@@ -64,27 +109,22 @@ export default function HistoryPage() {
   }, [loadHistory]);
 
   async function toggleSaveHistory(nextValue: boolean) {
+    if (!user) return;
+    const prevValue = history.saveHistory;
     setHistory((prev) => ({ ...prev, saveHistory: nextValue }));
-    if (!user) {
-      writeGuestHistory({ ...history, saveHistory: nextValue });
-      return;
-    }
-    await apiFetch("/api/v1/me/settings", {
+    writeStoredSaveHistory(nextValue);
+    const res = await apiFetch("/api/v1/me/settings", {
       method: "PATCH",
       body: JSON.stringify({ saveHistory: nextValue })
     });
+    if (!res.ok) {
+      setHistory((prev) => ({ ...prev, saveHistory: prevValue }));
+      writeStoredSaveHistory(prevValue);
+    }
   }
 
   async function deleteSearchEntry(id: string) {
-    if (!user) {
-      const next = {
-        ...history,
-        searches: history.searches.filter((s) => s.id !== id)
-      };
-      setHistory(next);
-      writeGuestHistory(next);
-      return;
-    }
+    if (!user) return;
     const res = await apiFetch(`/api/v1/me/history/search/${encodeURIComponent(id)}`, {
       method: "DELETE"
     });
@@ -97,17 +137,7 @@ export default function HistoryPage() {
   }
 
   async function clearHistory(kind: "all" | "search" | "view" | "download") {
-    if (!user) {
-      const next: HistoryResponse = {
-        saveHistory: history.saveHistory,
-        searches: kind === "all" || kind === "search" ? [] : history.searches,
-        views: kind === "all" || kind === "view" ? [] : history.views,
-        downloads: kind === "all" || kind === "download" ? [] : history.downloads
-      };
-      setHistory(next);
-      writeGuestHistory(next);
-      return;
-    }
+    if (!user) return;
     const res = await apiFetch(`/api/v1/me/history?type=${kind}`, { method: "DELETE" });
     if (res.ok) {
       await loadHistory();
@@ -116,6 +146,7 @@ export default function HistoryPage() {
 
   return (
     <AppShell>
+      <AuthGate>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -283,8 +314,9 @@ export default function HistoryPage() {
                     borderColor: "var(--fb-elevated-surface)"
                   }}
                 >
-                  <img
-                    src={entry.asset.previewUrl || entry.asset.thumbnailUrl}
+                  <HistoryThumb
+                    src={entry.asset.previewUrl}
+                    fallbackSrc={entry.asset.thumbnailUrl}
                     alt={title}
                     className="aspect-[4/3] w-full object-cover"
                   />
@@ -328,8 +360,9 @@ export default function HistoryPage() {
                   onClick={() => setSelectedAsset(entry.asset)}
                   className="flex min-w-0 flex-1 items-center gap-3 text-left"
                 >
-                  <img
-                    src={entry.asset.thumbnailUrl || entry.asset.previewUrl}
+                  <HistoryThumb
+                    src={entry.asset.thumbnailUrl}
+                    fallbackSrc={entry.asset.previewUrl}
                     alt={title}
                     className="h-12 w-12 shrink-0 rounded-xl object-cover"
                   />
@@ -380,6 +413,7 @@ export default function HistoryPage() {
           onCreate={createCollection}
         />
       )}
+      </AuthGate>
     </AppShell>
   );
 }

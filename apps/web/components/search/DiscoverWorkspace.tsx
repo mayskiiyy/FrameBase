@@ -1,15 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Compass } from "lucide-react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { FramebaseClient } from "@framebase/api-client";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/navigation/AppShell";
+import {
+  isGalleryMode,
+  readStoredDiscoverFilters,
+  readStoredGalleryMode,
+  readStoredSafeSearch,
+  writeStoredDiscoverFilters,
+  writeStoredGalleryMode,
+  writeStoredSafeSearch
+} from "@/components/preferences/preferences";
 import { FilterBar, type ActiveFilters } from "@/components/search/FilterBar";
 import { GallerySkeleton, GalleryView } from "@/components/gallery/GalleryView";
-import { InfiniteFeed } from "@/components/infinite-scroll/InfiniteFeed";
+import { Pagination } from "@/components/pagination/Pagination";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
 import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
@@ -34,6 +44,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   const t = useTranslations("gallery");
   const tCat = useTranslations("categories");
   const client = useMemo(() => new FramebaseClient(""), []);
+  const { user, loading: authLoading, apiFetch } = useAuth();
 
   const [query, setQuery] = useState(initialQuery);
   const [mode, setMode] = useState<GalleryMode>("masonry");
@@ -43,10 +54,13 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     provider: "",
     safeSearch: true
   });
+  const [prefsReady, setPrefsReady] = useState(false);
 
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [returnPath, setReturnPath] = useState<string>("");
   const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageCursors, setPageCursors] = useState<Array<string | undefined>>([undefined]);
   const lastRecordedSearch = useRef<string>("");
 
   const {
@@ -63,111 +77,167 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   } = usePersonalLibrary();
 
   useEffect(() => {
-    const storedMode = localStorage.getItem("fb-gallery-mode");
-    if (storedMode === "masonry" || storedMode === "justified" || storedMode === "grid") {
-      setMode(storedMode);
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    const storedMode = readStoredGalleryMode();
+    const storedSafeSearch = readStoredSafeSearch();
+    const storedFilters = readStoredDiscoverFilters();
+    setMode(storedMode);
+    setFilters({
+      ...storedFilters,
+      safeSearch: storedSafeSearch
+    });
+
+    if (!user) {
+      setPrefsReady(true);
+      return;
     }
-  }, []);
+
+    let cancelled = false;
+    void apiFetch("/api/v1/me/settings")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((settings: { safeSearch?: boolean; galleryMode?: string } | null) => {
+        if (cancelled || !settings) return;
+        if (typeof settings.safeSearch === "boolean") {
+          writeStoredSafeSearch(settings.safeSearch);
+          setFilters((prev) => ({ ...prev, safeSearch: Boolean(settings.safeSearch) }));
+        }
+        if (isGalleryMode(settings.galleryMode)) {
+          writeStoredGalleryMode(settings.galleryMode);
+          setMode(settings.galleryMode);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setPrefsReady(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, apiFetch]);
 
   function updateMode(next: GalleryMode) {
     setMode(next);
-    localStorage.setItem("fb-gallery-mode", next);
+    writeStoredGalleryMode(next);
+    if (user) {
+      void apiFetch("/api/v1/me/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ galleryMode: next })
+      });
+    }
   }
 
-  const queryKey = ["feed", query, filters];
+  function updateFilters(next: ActiveFilters) {
+    const safeChanged = next.safeSearch !== filters.safeSearch;
+    setFilters(next);
+    setCurrentPage(1);
+    setPageCursors([undefined]);
+    writeStoredSafeSearch(next.safeSearch);
+    writeStoredDiscoverFilters({
+      orientation: next.orientation,
+      commercial: next.commercial,
+      provider: next.provider
+    });
+    if (user && safeChanged) {
+      void apiFetch("/api/v1/me/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ safeSearch: next.safeSearch })
+      });
+    }
+  }
+
+  function updateQuery(next: string) {
+    setQuery(next);
+    setCurrentPage(1);
+    setPageCursors([undefined]);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      const trimmed = next.trim();
+      if (trimmed) {
+        url.searchParams.set("q", trimmed);
+      } else {
+        url.searchParams.delete("q");
+      }
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }
+
+  const activeCursor = pageCursors[currentPage - 1];
+  const queryKey = ["feed", query, filters, currentPage, activeCursor];
   const {
     data,
     isLoading,
+    isFetching,
+    isPlaceholderData,
     isError,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
     refetch
-  } = useInfiniteQuery({
+  } = useQuery({
     queryKey,
-    initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }) => {
+    enabled: prefsReady,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
       const effectiveQ = query.trim();
       if (effectiveQ || filters.orientation || filters.commercial || filters.provider || !filters.safeSearch) {
         return client.search({
           q: effectiveQ || "nature",
-          cursor: pageParam,
-          limit: 48,
+          cursor: activeCursor,
+          limit: 36,
           orientation: filters.orientation || undefined,
           commercial: filters.commercial || undefined,
           providers: filters.provider ? [filters.provider] : undefined,
           safeSearch: filters.safeSearch
         });
       }
-      return client.discover(pageParam, 48);
-    },
-    getNextPageParam: (lastPage) => (lastPage.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined)
+      return client.discover(activeCursor, 36);
+    }
   });
+
+  useEffect(() => {
+    if (!data || isPlaceholderData) return;
+    if (data.hasMore && data.nextCursor) {
+      setPageCursors((prev) => {
+        if (prev[currentPage] === data.nextCursor) return prev;
+        const next = prev.slice(0, currentPage);
+        next[currentPage] = data.nextCursor ?? undefined;
+        return next;
+      });
+    }
+  }, [data, currentPage, isPlaceholderData]);
 
   const items = useMemo(() => {
     const list: ImageAsset[] = [];
     const seen = new Set<string>();
-    for (const page of data?.pages ?? []) {
-      for (const item of page.items) {
-        if (!seen.has(item.id)) {
-          seen.add(item.id);
-          list.push(item);
-        }
+    for (const item of data?.items ?? []) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
       }
     }
     return list;
   }, [data]);
 
-  const hasPartial = Boolean(data?.pages.some((p) => p.partial));
-  const preloadedUrlsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (!isLoading && !isFetchingNextPage && hasNextPage && items.length > 0 && items.length < 180) {
-      void fetchNextPage();
-    }
-  }, [isLoading, isFetchingNextPage, hasNextPage, items.length, fetchNextPage]);
-
-  useEffect(() => {
-    const pages = data?.pages;
-    if (!pages || pages.length === 0) return;
-    const latest = pages[pages.length - 1];
-    if (!latest) return;
-    const queue = latest.items
-      .map((asset) => asset.previewUrl || asset.thumbnailUrl)
-      .filter((url): url is string => Boolean(url) && !preloadedUrlsRef.current.has(url));
-    if (queue.length === 0) return;
-
-    let cancelled = false;
-    let cursor = 0;
-    const workers = Math.min(6, queue.length);
-    function next() {
-      if (cancelled || cursor >= queue.length) return;
-      const url = queue[cursor++];
-      if (!url) return;
-      preloadedUrlsRef.current.add(url);
-      const img = new window.Image();
-      img.decoding = "async";
-      img.onload = next;
-      img.onerror = next;
-      img.src = url;
-    }
-    for (let i = 0; i < workers; i++) {
-      next();
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [data]);
+  const hasPartial = Boolean(data?.partial);
 
   useEffect(() => {
     const trimmed = query.trim();
-    const firstPage = data?.pages?.[0];
-    if (!trimmed || !firstPage) return;
+    if (!trimmed || !data || isPlaceholderData || currentPage !== 1) return;
     const signature = JSON.stringify({ q: trimmed, filters });
     if (lastRecordedSearch.current === signature) return;
     lastRecordedSearch.current = signature;
-    void recordSearch(trimmed, { ...filters }, firstPage.items.length);
-  }, [query, filters, data, recordSearch]);
+    void recordSearch(trimmed, { ...filters }, data.items.length);
+  }, [query, filters, data, isPlaceholderData, currentPage, recordSearch]);
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    if (nextPage < 1) return;
+    setSelectedIdx(null);
+    setCurrentPage(nextPage);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
 
   const handleOpenAsset = useCallback(
     (asset: ImageAsset) => {
@@ -205,7 +275,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   const activeAsset = selectedIdx !== null ? items[selectedIdx] ?? null : null;
 
   return (
-    <AppShell initialQuery={query} onSearchSubmit={(q) => setQuery(q)}>
+    <AppShell initialQuery={query} onSearchSubmit={(q) => updateQuery(q)}>
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         {CATEGORIES.map((cat) => {
           const active = (query === "" && cat.id === "") || query.toLowerCase() === cat.id;
@@ -213,7 +283,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
             <button
               key={cat.id || "all"}
               type="button"
-              onClick={() => setQuery(cat.id)}
+              onClick={() => updateQuery(cat.id)}
               className="shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
               style={{
                 backgroundColor: active ? "var(--fb-primary)" : "var(--fb-surface-container)",
@@ -230,7 +300,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
       <FilterBar
         filters={filters}
         mode={mode}
-        onFiltersChange={setFilters}
+        onFiltersChange={updateFilters}
         onModeChange={updateMode}
       />
 
@@ -248,7 +318,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         </div>
       )}
 
-      {isLoading ? (
+      {!prefsReady || isLoading ? (
         <GallerySkeleton count={15} />
       ) : items.length === 0 ? (
         <div
@@ -265,7 +335,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
           </p>
         </div>
       ) : (
-        <>
+        <div className={`transition-opacity duration-150 ${isFetching && isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
           <GalleryView
             items={items}
             mode={mode}
@@ -276,14 +346,16 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
             onToggleSave={handleToggleSave}
             onDownload={(asset) => void recordDownload(asset)}
           />
-          <InfiniteFeed
-            hasMore={Boolean(hasNextPage)}
-            isFetchingMore={isFetchingNextPage}
+          <Pagination
+            currentPage={currentPage}
+            knownPages={pageCursors.length}
+            hasMore={Boolean(data?.hasMore && data?.nextCursor)}
+            isFetching={isFetching}
             error={isError}
-            onLoadMore={() => fetchNextPage()}
-            onRetry={() => refetch()}
+            onPageChange={handlePageChange}
+            onRetry={() => void refetch()}
           />
-        </>
+        </div>
       )}
 
       <ImageViewerModal

@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { AppShell } from "@/components/navigation/AppShell";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { readGuestHistory } from "@/components/library/usePersonalLibrary";
+import {
+  readStoredSafeSearch,
+  writeStoredSafeSearch,
+  writeStoredSaveHistory
+} from "@/components/preferences/preferences";
 
 interface SessionItem {
   id: string;
@@ -28,7 +34,11 @@ export default function SettingsPage() {
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setSafeSearch(readStoredSafeSearch());
+      setSaveHistory(readGuestHistory().saveHistory);
+      return;
+    }
     void Promise.all([
       apiFetch("/api/v1/me").then((r) => (r.ok ? r.json() : null)),
       apiFetch("/api/v1/me/settings").then((r) => (r.ok ? r.json() : null)),
@@ -41,14 +51,38 @@ export default function SettingsPage() {
         setWebsite(me.website || "");
       }
       if (settings) {
-        setSafeSearch(Boolean(settings.safeSearch));
-        setSaveHistory(Boolean(settings.saveHistory));
+        const nextSafe = Boolean(settings.safeSearch);
+        const nextHist = Boolean(settings.saveHistory);
+        setSafeSearch(nextSafe);
+        setSaveHistory(nextHist);
+        writeStoredSafeSearch(nextSafe);
+        writeStoredSaveHistory(nextHist);
       }
       if (sess?.sessions) {
         setSessions(sess.sessions);
       }
     });
   }, [user, apiFetch]);
+
+  async function togglePreference(key: "safeSearch" | "saveHistory", value: boolean) {
+    setStatus("");
+    if (key === "safeSearch") {
+      setSafeSearch(value);
+      writeStoredSafeSearch(value);
+    } else {
+      setSaveHistory(value);
+      writeStoredSaveHistory(value);
+    }
+    if (!user) {
+      setStatus(tCommon("saved"));
+      return;
+    }
+    const res = await apiFetch("/api/v1/me/settings", {
+      method: "PATCH",
+      body: JSON.stringify({ [key]: value })
+    });
+    setStatus(res.ok ? tCommon("saved") : tCommon("failedToSave"));
+  }
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -62,6 +96,8 @@ export default function SettingsPage() {
       body: JSON.stringify({ safeSearch, saveHistory })
     });
     if (res.ok && sRes.ok) {
+      writeStoredSafeSearch(safeSearch);
+      writeStoredSaveHistory(saveHistory);
       setStatus(tCommon("saved"));
     } else {
       setStatus(tCommon("failedToSave"));
@@ -99,22 +135,53 @@ export default function SettingsPage() {
             {tCommon("loading")}
           </p>
         ) : !user ? (
-          <div
-            className="rounded-3xl border p-6"
-            style={{
-              backgroundColor: "var(--fb-surface-container)",
-              borderColor: "var(--fb-elevated-surface)"
-            }}
-          >
-            <p className="text-sm font-medium">{t("signInPrompt")}</p>
-            <Link
-              href={`/${locale}/login`}
-              className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
-              style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
+          <>
+            <div
+              className="rounded-3xl border p-6"
+              style={{
+                backgroundColor: "var(--fb-surface-container)",
+                borderColor: "var(--fb-elevated-surface)"
+              }}
             >
-              {tCommon("signIn")}
-            </Link>
-          </div>
+              <p className="text-sm font-medium">{t("signInPrompt")}</p>
+              <Link
+                href={`/${locale}/login`}
+                className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+                style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
+              >
+                {tCommon("signIn")}
+              </Link>
+            </div>
+
+            <section
+              className="space-y-4 rounded-3xl border p-6"
+              style={{
+                backgroundColor: "var(--fb-surface)",
+                borderColor: "var(--fb-elevated-surface)"
+              }}
+            >
+              <h2 className="text-base font-semibold">{t("profileTitle")}</h2>
+              <div className="flex flex-wrap gap-5 text-xs">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={safeSearch}
+                    onChange={(e) => void togglePreference("safeSearch", e.target.checked)}
+                  />
+                  <span>{t("safeSearchEnabled")}</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={saveHistory}
+                    onChange={(e) => void togglePreference("saveHistory", e.target.checked)}
+                  />
+                  <span>{t("saveHistoryEnabled")}</span>
+                </label>
+              </div>
+              {status && <p className="text-xs">{status}</p>}
+            </section>
+          </>
         ) : (
           <>
             <form
@@ -173,7 +240,7 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     checked={safeSearch}
-                    onChange={(e) => setSafeSearch(e.target.checked)}
+                    onChange={(e) => void togglePreference("safeSearch", e.target.checked)}
                   />
                   <span>{t("safeSearchEnabled")}</span>
                 </label>
@@ -181,7 +248,7 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     checked={saveHistory}
-                    onChange={(e) => setSaveHistory(e.target.checked)}
+                    onChange={(e) => void togglePreference("saveHistory", e.target.checked)}
                   />
                   <span>{t("saveHistoryEnabled")}</span>
                 </label>

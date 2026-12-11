@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 interface ProgressiveImageProps {
@@ -21,8 +21,18 @@ export function ProgressiveImage({
   priority = false
 }: ProgressiveImageProps) {
   const t = useTranslations("gallery");
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(!src);
+
+  useEffect(() => {
+    setFailed(!src);
+    setLoaded(false);
+    const el = imgRef.current;
+    if (src && el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [src]);
 
   const safeRatio = aspectRatio && aspectRatio > 0.2 && aspectRatio < 5 ? aspectRatio : 4 / 3;
 
@@ -49,6 +59,7 @@ export function ProgressiveImage({
         </div>
       ) : (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           loading={priority ? "eager" : "lazy"}

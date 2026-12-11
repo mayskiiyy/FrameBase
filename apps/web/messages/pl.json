@@ -65,7 +65,10 @@
     "untitled": "Bez tytułu",
     "unknownLicense": "Nieznana licencja",
     "imageUnavailable": "Obraz niedostępny",
-    "source": "Źródło"
+    "source": "Źródło",
+    "prevPage": "Poprzednia",
+    "nextPage": "Następna",
+    "paginationLabel": "Paginacja"
   },
   "viewer": {
     "aboutImage": "O obrazie",
@@ -184,7 +187,8 @@
     "create": "Utwórz",
     "exportJson": "Eksportuj JSON",
     "untitled": "Bez tytułu",
-    "discover": "Odkrywaj"
+    "discover": "Odkrywaj",
+    "authRequired": "Zaloguj się, aby uzyskać dostęp do tej sekcji."
   },
   "settings": {
     "title": "Ustawienia",

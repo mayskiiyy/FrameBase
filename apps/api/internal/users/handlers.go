@@ -100,6 +100,7 @@ func (h *Handler) GetSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "unauthorized", "authentication required")
 		return
 	}
+	_, _ = h.db.ExecContext(r.Context(), `INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)`, p.ID)
 	var (
 		locale, theme, galleryMode, visibility string
 		safeSearch, infScroll, saveHist        int
@@ -150,6 +151,7 @@ func (h *Handler) UpdateSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_json", "invalid request body")
 		return
 	}
+	_, _ = h.db.ExecContext(r.Context(), `INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)`, p.ID)
 	if req.Locale != nil && (*req.Locale == "en" || *req.Locale == "ru" || *req.Locale == "uk" || *req.Locale == "pl") {
 		_, _ = h.db.ExecContext(r.Context(), `UPDATE user_settings SET locale = ? WHERE user_id = ?`, *req.Locale, p.ID)
 	}

@@ -14,6 +14,7 @@ import {
   Flag,
   FolderPlus,
   Heart,
+  ImageOff,
   QrCode,
   X,
   ZoomIn,
@@ -22,6 +23,44 @@ import {
 import type { ImageAsset } from "@framebase/shared-types";
 import { QRCodeBadge } from "@/components/image-viewer/QRCodeBadge";
 import { useAuth } from "@/components/auth/AuthProvider";
+
+function SimilarThumb({ asset, alt }: { asset: ImageAsset; alt: string }) {
+  const [src, setSrc] = useState(asset.thumbnailUrl || asset.previewUrl || "");
+  const [failed, setFailed] = useState(!(asset.thumbnailUrl || asset.previewUrl));
+
+  useEffect(() => {
+    setSrc(asset.thumbnailUrl || asset.previewUrl || "");
+    setFailed(!(asset.thumbnailUrl || asset.previewUrl));
+  }, [asset]);
+
+  if (failed || !src) {
+    return (
+      <div
+        className="flex h-full w-full items-center justify-center"
+        style={{ color: "var(--fb-text-secondary)" }}
+      >
+        <ImageOff className="h-4 w-4 opacity-45" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="h-full w-full object-cover transition-transform duration-200 hover:scale-105"
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        if (asset.previewUrl && src !== asset.previewUrl) {
+          setSrc(asset.previewUrl);
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
+  );
+}
 
 interface ImageViewerModalProps {
   asset: ImageAsset | null;
@@ -70,17 +109,19 @@ export function ImageViewerModal({
     setSimilar([]);
     if (!asset) return;
 
-    let active = true;
-    fetch(`/api/v1/assets/${encodeURIComponent(asset.id)}/similar`)
+    const controller = new AbortController();
+    fetch(`/api/v1/assets/${encodeURIComponent(asset.id)}/similar`, {
+      signal: controller.signal
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { items?: ImageAsset[] } | null) => {
-        if (active && data?.items) {
+        if (!controller.signal.aborted && data?.items) {
           setSimilar(data.items.slice(0, 6));
         }
       })
       .catch(() => {});
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [asset]);
 
@@ -412,12 +453,7 @@ export function ImageViewerModal({
                       className="block aspect-square overflow-hidden rounded-xl"
                       style={{ backgroundColor: "var(--fb-surface-container)" }}
                     >
-                      <img
-                        src={sim.thumbnailUrl}
-                        alt={sim.title || t("similarAlt")}
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                      />
+                      <SimilarThumb asset={sim} alt={sim.title || t("similarAlt")} />
                     </Link>
                   ))}
                 </div>

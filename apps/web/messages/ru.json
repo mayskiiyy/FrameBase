@@ -65,7 +65,10 @@
     "untitled": "Без названия",
     "unknownLicense": "Лицензия не указана",
     "imageUnavailable": "Изображение недоступно",
-    "source": "Источник"
+    "source": "Источник",
+    "prevPage": "Назад",
+    "nextPage": "Вперёд",
+    "paginationLabel": "Навигация по страницам"
   },
   "viewer": {
     "aboutImage": "Об изображении",
@@ -184,7 +187,8 @@
     "create": "Создать",
     "exportJson": "Экспорт JSON",
     "untitled": "Без названия",
-    "discover": "Обзор"
+    "discover": "Обзор",
+    "authRequired": "Войдите в аккаунт, чтобы открыть этот раздел."
   },
   "settings": {
     "title": "Настройки",

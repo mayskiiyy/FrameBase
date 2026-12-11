@@ -82,12 +82,16 @@ func sanitizeAsset(asset *providers.ImageAsset) error {
 	}
 	if asset.Tags == nil {
 		asset.Tags = []string{}
+	} else if len(asset.Tags) > 30 {
+		asset.Tags = asset.Tags[:30]
 	}
 	if asset.CategoryIDs == nil {
 		asset.CategoryIDs = []string{}
 	}
 	if asset.Variants == nil {
 		asset.Variants = []providers.AssetVariant{}
+	} else if len(asset.Variants) > 10 {
+		asset.Variants = asset.Variants[:10]
 	}
 	return nil
 }
@@ -108,7 +112,7 @@ func (h *Handler) resolveAndMarshalAsset(ctx context.Context, assetID string, su
 		return nil, "", err
 	}
 	encoded, err := json.Marshal(asset)
-	if err != nil || len(encoded) > 32*1024 {
+	if err != nil || len(encoded) > 64*1024 {
 		return nil, "", errors.New("asset metadata invalid or too large")
 	}
 	return asset, string(encoded), nil

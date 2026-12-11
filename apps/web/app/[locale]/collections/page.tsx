@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { FolderHeart, Globe, LayoutGrid, Lock, Plus, Eye } from "lucide-react";
 import type { CollectionKind, CollectionSummary, CollectionVisibility } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
+import { AuthGate } from "@/components/auth/AuthGate";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function CollectionsPage() {
@@ -95,6 +96,7 @@ export default function CollectionsPage() {
 
   return (
     <AppShell>
+      <AuthGate>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -386,6 +388,7 @@ export default function CollectionsPage() {
           ))}
         </div>
       )}
+      </AuthGate>
     </AppShell>
   );
 }

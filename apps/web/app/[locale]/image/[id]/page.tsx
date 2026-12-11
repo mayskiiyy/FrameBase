@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
+import { ViewHistoryTracker } from "@/components/library/ViewHistoryTracker";
 import type { ImageAsset } from "@framebase/shared-types";
 
 const backendBase = (process.env.INTERNAL_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
@@ -39,6 +40,7 @@ export default async function ImageDetailPage({
 
   return (
     <AppShell>
+      <ViewHistoryTracker asset={asset} />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div
           className="flex items-center justify-center rounded-3xl p-4"

@@ -65,7 +65,10 @@
     "untitled": "Без назви",
     "unknownLicense": "Ліцензію не вказано",
     "imageUnavailable": "Зображення недоступне",
-    "source": "Джерело"
+    "source": "Джерело",
+    "prevPage": "Назад",
+    "nextPage": "Далі",
+    "paginationLabel": "Навігація сторінками"
   },
   "viewer": {
     "aboutImage": "Про зображення",
@@ -184,7 +187,8 @@
     "create": "Створити",
     "exportJson": "Експорт JSON",
     "untitled": "Без назви",
-    "discover": "Огляд"
+    "discover": "Огляд",
+    "authRequired": "Увійдіть в акаунт, щоб відкрити цей розділ."
   },
   "settings": {
     "title": "Налаштування",

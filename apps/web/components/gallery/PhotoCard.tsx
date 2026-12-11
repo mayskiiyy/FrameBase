@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Bookmark, Download, ExternalLink, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
@@ -17,7 +18,7 @@ interface PhotoCardProps {
   onDownload?: (asset: ImageAsset) => void;
 }
 
-export function PhotoCard({
+export const PhotoCard = memo(function PhotoCard({
   asset,
   mode,
   priority = false,
@@ -148,4 +149,4 @@ export function PhotoCard({
       </div>
     </article>
   );
-}
+});

@@ -65,7 +65,10 @@
     "untitled": "Untitled",
     "unknownLicense": "License unknown",
     "imageUnavailable": "Image unavailable",
-    "source": "Source"
+    "source": "Source",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "paginationLabel": "Pagination"
   },
   "viewer": {
     "aboutImage": "About this image",
@@ -184,7 +187,8 @@
     "create": "Create",
     "exportJson": "Export JSON",
     "untitled": "Untitled",
-    "discover": "Discover"
+    "discover": "Discover",
+    "authRequired": "Sign in to access this section."
   },
   "settings": {
     "title": "Settings",

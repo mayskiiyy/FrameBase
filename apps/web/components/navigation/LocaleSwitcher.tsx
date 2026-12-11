@@ -46,7 +46,9 @@ export function LocaleSwitcher() {
     } else {
       segments.splice(1, 0, nextLocale);
     }
-    router.push(segments.join("/") || `/${nextLocale}`);
+    const nextPath = segments.join("/") || `/${nextLocale}`;
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    router.push(`${nextPath}${search}`);
   }
 
   const activeItem = LOCALES.find((l) => l.code === current) ?? LOCALES[0];
