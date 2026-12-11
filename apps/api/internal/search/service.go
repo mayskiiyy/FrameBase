@@ -27,11 +27,18 @@ type Response struct {
 	RequestID          string                 `json:"requestId"`
 }
 
+type localCacheEntry struct {
+	resp      Response
+	expiresAt time.Time
+}
+
 type Service struct {
 	registry *providers.Registry
 	valkey   *platform.ValkeyStore
 	breaker  *CircuitBreaker
 	sf       singleflight.Group
+	l1Mu     sync.RWMutex
+	l1Cache  map[string]localCacheEntry
 }
 
 func NewService(registry *providers.Registry, valkey *platform.ValkeyStore) *Service {
@@ -39,6 +46,7 @@ func NewService(registry *providers.Registry, valkey *platform.ValkeyStore) *Ser
 		registry: registry,
 		valkey:   valkey,
 		breaker:  NewCircuitBreaker(3, 30*time.Second),
+		l1Cache:  make(map[string]localCacheEntry, 64),
 	}
 }
 
@@ -51,10 +59,17 @@ func (s *Service) Search(ctx context.Context, req providers.SearchRequest, reque
 		ver = s.valkey.SearchCacheVersion(ctx)
 	}
 	cacheKey := buildCacheKey(req, ver)
+	if cacheKey != "" {
+		if cached, ok := s.getL1(cacheKey); ok {
+			cached.RequestID = requestID
+			return cached, nil
+		}
+	}
 	if s.valkey != nil && cacheKey != "" {
 		if raw, err := s.valkey.Get(ctx, cacheKey); err == nil && len(raw) > 0 {
 			var cached Response
 			if err := json.Unmarshal(raw, &cached); err == nil {
+				s.setL1(cacheKey, cached)
 				cached.RequestID = requestID
 				return cached, nil
 			}
@@ -186,9 +201,12 @@ func (s *Service) executeSearch(ctx context.Context, req providers.SearchRequest
 		UnsupportedFilters: []string{},
 	}
 
-	if s.valkey != nil && cacheKey != "" && len(merged) > 0 {
-		if encoded, err := json.Marshal(resp); err == nil {
-			_ = s.valkey.Set(ctx, cacheKey, encoded, 5*time.Minute)
+	if cacheKey != "" && len(merged) > 0 {
+		s.setL1(cacheKey, resp)
+		if s.valkey != nil {
+			if encoded, err := json.Marshal(resp); err == nil {
+				_ = s.valkey.Set(ctx, cacheKey, encoded, 5*time.Minute)
+			}
 		}
 	}
 
@@ -270,8 +288,44 @@ func splitCompositeID(raw string) (string, string, bool) {
 }
 
 func (s *Service) InvalidateCache(ctx context.Context) {
+	s.l1Mu.Lock()
+	s.l1Cache = make(map[string]localCacheEntry, 64)
+	s.l1Mu.Unlock()
 	if s.valkey != nil {
 		s.valkey.BumpSearchCacheVersion(ctx)
+	}
+}
+
+func (s *Service) getL1(key string) (Response, bool) {
+	s.l1Mu.RLock()
+	entry, ok := s.l1Cache[key]
+	s.l1Mu.RUnlock()
+	if !ok || time.Now().After(entry.expiresAt) {
+		return Response{}, false
+	}
+	return entry.resp, true
+}
+
+func (s *Service) setL1(key string, resp Response) {
+	s.l1Mu.Lock()
+	defer s.l1Mu.Unlock()
+	if len(s.l1Cache) >= 128 {
+		now := time.Now()
+		for k, v := range s.l1Cache {
+			if now.After(v.expiresAt) {
+				delete(s.l1Cache, k)
+			}
+		}
+		if len(s.l1Cache) >= 128 {
+			for k := range s.l1Cache {
+				delete(s.l1Cache, k)
+				break
+			}
+		}
+	}
+	s.l1Cache[key] = localCacheEntry{
+		resp:      resp,
+		expiresAt: time.Now().Add(3 * time.Minute),
 	}
 }
 

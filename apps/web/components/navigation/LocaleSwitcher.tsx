@@ -1,12 +1,13 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 
 const LOCALES = ["en", "ru", "uk", "pl"] as const;
 
 export function LocaleSwitcher() {
   const current = useLocale();
+  const t = useTranslations("nav");
   const router = useRouter();
   const pathname = usePathname();
 
@@ -22,12 +23,12 @@ export function LocaleSwitcher() {
 
   return (
     <select
-      aria-label="Language"
+      aria-label={t("language")}
       value={current}
       onChange={(e) => handleChange(e.target.value)}
-      className="h-9 rounded-xl border px-2.5 text-xs font-medium outline-none"
+      className="h-9 rounded-xl border px-2.5 text-xs font-medium outline-none transition-colors duration-150"
       style={{
-        backgroundColor: "var(--fb-surface-container)",
+        backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)",
         color: "var(--fb-text-primary)"
       }}

@@ -27,6 +27,28 @@
   }
 }
 
+.fb-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--fb-elevated-surface);
+  background-color: var(--fb-surface-container);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--fb-text-primary);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.fb-input:focus {
+  border-color: var(--fb-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fb-primary) 18%, transparent);
+}
+
+.fb-card-visibility {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 340px;
+}
+
 .fb-masonry {
   column-count: 2;
   column-gap: 12px;

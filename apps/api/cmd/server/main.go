@@ -72,7 +72,10 @@ func main() {
 	procSvc := processor.NewService(localStore, 2)
 
 	sysHandler := system.NewHandler(cfg.Version, db, valkeyStore, registry, searchSvc)
-	authHandler := auth.NewHandler(db, sessionMgr, limiter, cfg.PublicRegistrationEnabled)
+	mailer := auth.NewMailer(cfg.ResendAPIKey, cfg.ResendFrom)
+	authHandler := auth.NewHandler(db, sessionMgr, limiter, cfg.PublicRegistrationEnabled).
+		WithTurnstile(cfg.TurnstileSiteKey, cfg.TurnstileSecretKey).
+		WithMailer(mailer, cfg.PublicBaseURL)
 	userHandler := users.NewHandler(db)
 	authorHandler := authors.NewHandler(db, registry, searchSvc)
 	uploadHandler := uploads.NewHandler(db, localStore, procSvc, searchSvc, limiter)
@@ -99,8 +102,11 @@ func main() {
 		r.Get("/assets/{id}/attribution", sysHandler.GetAssetAttribution)
 		r.Get("/media/{bucket}/{file}", uploadHandler.ServeMedia)
 
+		r.Get("/auth/config", authHandler.Config)
 		r.Post("/auth/register", authHandler.Register)
 		r.Post("/auth/login", authHandler.Login)
+		r.Post("/auth/verify-email", authHandler.VerifyEmail)
+		r.Post("/auth/resend-verification", authHandler.ResendVerification)
 		r.Post("/auth/logout", authHandler.Logout)
 		r.Get("/auth/session", authHandler.Session)
 

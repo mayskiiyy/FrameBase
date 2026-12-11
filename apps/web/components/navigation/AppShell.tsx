@@ -28,6 +28,7 @@ import {
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/navigation/LocaleSwitcher";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { FramebaseLogo } from "@/components/brand/FramebaseLogo";
 
 interface AppShellProps {
   children: ReactNode;
@@ -76,15 +77,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
       >
         <div className="flex h-16 items-center justify-between px-4">
           <Link href={`/${locale}`} className="flex items-center gap-2.5 overflow-hidden">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-semibold"
-              style={{
-                backgroundColor: "var(--fb-primary)",
-                color: "var(--fb-on-primary)"
-              }}
-            >
-              F
-            </div>
+            <FramebaseLogo size={36} />
             {!collapsed && <span className="text-base font-semibold tracking-tight">{t("brand.name")}</span>}
           </Link>
           <button
@@ -127,7 +120,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 style={{ color: "var(--fb-text-primary)" }}
               >
                 <LayoutDashboard className="h-4 w-4 shrink-0" />
-                {!collapsed && <span>Studio</span>}
+                {!collapsed && <span>{t("nav.studio")}</span>}
               </Link>
               <Link
                 href={`/${locale}/notifications`}
@@ -135,7 +128,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 style={{ color: "var(--fb-text-primary)" }}
               >
                 <Bell className="h-4 w-4 shrink-0" />
-                {!collapsed && <span>Notifications</span>}
+                {!collapsed && <span>{t("nav.notifications")}</span>}
               </Link>
               {(user.role === "moderator" || user.role === "admin") && (
                 <Link
@@ -144,7 +137,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                   style={{ color: "var(--fb-primary)" }}
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
-                  {!collapsed && <span>Moderation</span>}
+                  {!collapsed && <span>{t("nav.moderation")}</span>}
                 </Link>
               )}
             </>
@@ -155,7 +148,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
             style={{ color: "var(--fb-text-secondary)" }}
           >
             <Settings className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Settings</span>}
+            {!collapsed && <span>{t("nav.settings")}</span>}
           </Link>
           <Link
             href={`/${locale}/sources`}
@@ -241,7 +234,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  aria-label="Logout"
+                  aria-label={t("nav.logout")}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border"
                   style={{
                     backgroundColor: "var(--fb-surface)",
@@ -252,17 +245,29 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 </button>
               </div>
             ) : (
-              <Link
-                href={`/${locale}/login`}
-                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium sm:inline-flex"
-                style={{
-                  backgroundColor: "var(--fb-surface)",
-                  borderColor: "var(--fb-elevated-surface)"
-                }}
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Sign in</span>
-              </Link>
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href={`/${locale}/login`}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium transition-colors duration-150 hover:opacity-90"
+                  style={{
+                    backgroundColor: "var(--fb-surface)",
+                    borderColor: "var(--fb-elevated-surface)"
+                  }}
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>{t("nav.signIn")}</span>
+                </Link>
+                <Link
+                  href={`/${locale}/register`}
+                  className="hidden shrink-0 items-center whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-opacity duration-150 hover:opacity-90 lg:inline-flex"
+                  style={{
+                    backgroundColor: "var(--fb-surface-container)",
+                    color: "var(--fb-text-primary)"
+                  }}
+                >
+                  <span>{t("nav.register")}</span>
+                </Link>
+              </div>
             )}
 
             <LocaleSwitcher />

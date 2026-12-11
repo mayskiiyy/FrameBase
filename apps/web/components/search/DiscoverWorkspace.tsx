@@ -15,15 +15,15 @@ import { CollectionPickerModal } from "@/components/library/CollectionPickerModa
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
 
 const CATEGORIES = [
-  { id: "", label: "All" },
-  { id: "architecture", label: "Architecture" },
-  { id: "nature", label: "Nature" },
-  { id: "space", label: "Space & NASA" },
-  { id: "painting", label: "Fine Art" },
-  { id: "botany", label: "Botany" },
-  { id: "minimalism", label: "Minimalism" },
-  { id: "portrait", label: "Portraits" }
-];
+  { id: "", key: "all" },
+  { id: "architecture", key: "architecture" },
+  { id: "nature", key: "nature" },
+  { id: "space", key: "space" },
+  { id: "painting", key: "painting" },
+  { id: "botany", key: "botany" },
+  { id: "minimalism", key: "minimalism" },
+  { id: "portrait", key: "portrait" }
+] as const;
 
 interface DiscoverWorkspaceProps {
   initialQuery?: string;
@@ -32,6 +32,7 @@ interface DiscoverWorkspaceProps {
 export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps) {
   const locale = useLocale();
   const t = useTranslations("gallery");
+  const tCat = useTranslations("categories");
   const client = useMemo(() => new FramebaseClient(""), []);
 
   const [query, setQuery] = useState(initialQuery);
@@ -180,7 +181,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
                 color: active ? "var(--fb-on-primary)" : "var(--fb-text-primary)"
               }}
             >
-              {cat.label}
+              {tCat(cat.key)}
             </button>
           );
         })}
@@ -195,13 +196,14 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
 
       {hasPartial && (
         <div
-          className="mb-4 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs"
+          className="mb-4 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs"
           style={{
-            backgroundColor: "var(--fb-primary-container)",
-            color: "var(--fb-on-primary-container)"
+            borderColor: "color-mix(in srgb, var(--fb-primary) 28%, var(--fb-elevated-surface))",
+            backgroundColor: "color-mix(in srgb, var(--fb-primary) 7%, var(--fb-surface))",
+            color: "var(--fb-text-secondary)"
           }}
         >
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--fb-primary)" }} />
           <span>{t("partialBanner")}</span>
         </div>
       )}

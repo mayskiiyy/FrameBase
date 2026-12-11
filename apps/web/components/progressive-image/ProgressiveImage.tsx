@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface ProgressiveImageProps {
   src: string;
@@ -19,6 +20,7 @@ export function ProgressiveImage({
   imgClassName = "",
   priority = false
 }: ProgressiveImageProps) {
+  const t = useTranslations("gallery");
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -43,7 +45,7 @@ export function ProgressiveImage({
           className="flex h-full w-full items-center justify-center p-4 text-center text-xs"
           style={{ color: "var(--fb-text-secondary)" }}
         >
-          Image unavailable
+          {t("imageUnavailable")}
         </div>
       ) : (
         <img
@@ -54,7 +56,7 @@ export function ProgressiveImage({
           fetchPriority={priority ? "high" : "auto"}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover transition-opacity duration-200 ${
+          className={`h-full w-full object-cover transition-all duration-200 ${
             loaded ? "opacity-100" : "opacity-0"
           } ${imgClassName}`}
         />

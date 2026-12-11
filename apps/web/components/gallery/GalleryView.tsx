@@ -27,11 +27,12 @@ export function GalleryView({
   if (mode === "masonry") {
     return (
       <div className="fb-masonry">
-        {items.map((asset) => (
+        {items.map((asset, idx) => (
           <div key={asset.id} className="fb-masonry-item">
             <PhotoCard
               asset={asset}
               mode={mode}
+              priority={idx < 6}
               liked={likedIds.has(asset.id)}
               saved={savedIds.has(asset.id)}
               onOpen={onOpen}
@@ -48,7 +49,7 @@ export function GalleryView({
   if (mode === "justified") {
     return (
       <div className="flex flex-wrap gap-3 sm:gap-4">
-        {items.map((asset) => {
+        {items.map((asset, idx) => {
           const ratio = asset.aspectRatio && asset.aspectRatio > 0.3 && asset.aspectRatio < 3.5 ? asset.aspectRatio : 1.33;
           const basis = Math.round(240 * ratio);
           return (
@@ -63,6 +64,7 @@ export function GalleryView({
               <PhotoCard
                 asset={asset}
                 mode={mode}
+                priority={idx < 6}
                 liked={likedIds.has(asset.id)}
                 saved={savedIds.has(asset.id)}
                 onOpen={onOpen}
@@ -78,11 +80,12 @@ export function GalleryView({
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-      {items.map((asset) => (
+      {items.map((asset, idx) => (
         <PhotoCard
           key={asset.id}
           asset={asset}
           mode={mode}
+          priority={idx < 6}
           liked={likedIds.has(asset.id)}
           saved={savedIds.has(asset.id)}
           onOpen={onOpen}

@@ -2,61 +2,100 @@ package platform
 
 import (
 	"context"
+	"sync"
 	"time"
 
 	"github.com/valkey-io/valkey-go"
 )
 
 type ValkeyStore struct {
-	client valkey.Client
+	mu          sync.Mutex
+	addr        string
+	password    string
+	db          int
+	lastAttempt time.Time
+	client      valkey.Client
 }
 
 func NewValkeyStore(addr, password string, db int) (*ValkeyStore, error) {
-	if addr == "" {
-		return &ValkeyStore{}, nil
+	store := &ValkeyStore{
+		addr:     addr,
+		password: password,
+		db:       db,
 	}
+	if addr == "" {
+		return store, nil
+	}
+	if err := store.connect(); err != nil {
+		return store, err
+	}
+	return store, nil
+}
+
+func (v *ValkeyStore) connect() error {
 	client, err := valkey.NewClient(valkey.ClientOption{
-		InitAddress:  []string{addr},
-		Password:     password,
-		SelectDB:     db,
+		InitAddress:  []string{v.addr},
+		Password:     v.password,
+		SelectDB:     v.db,
 		Dialer:       netDialer(),
 		DisableCache: true,
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &ValkeyStore{client: client}, nil
+	v.client = client
+	return nil
+}
+
+func (v *ValkeyStore) ensureClient() valkey.Client {
+	if v == nil || v.addr == "" {
+		return nil
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.client != nil {
+		return v.client
+	}
+	if time.Since(v.lastAttempt) < 10*time.Second {
+		return nil
+	}
+	v.lastAttempt = time.Now()
+	_ = v.connect()
+	return v.client
 }
 
 func (v *ValkeyStore) Ping(ctx context.Context) error {
-	if v == nil || v.client == nil {
+	client := v.ensureClient()
+	if client == nil {
 		return context.DeadlineExceeded
 	}
 	c, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	return v.client.Do(c, v.client.B().Ping().Build()).Error()
+	return client.Do(c, client.B().Ping().Build()).Error()
 }
 
 func (v *ValkeyStore) Get(ctx context.Context, key string) ([]byte, error) {
-	if v == nil || v.client == nil {
+	client := v.ensureClient()
+	if client == nil {
 		return nil, context.DeadlineExceeded
 	}
 	c, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 	defer cancel()
-	return v.client.Do(c, v.client.B().Get().Key(key).Build()).AsBytes()
+	return client.Do(c, client.B().Get().Key(key).Build()).AsBytes()
 }
 
 func (v *ValkeyStore) Set(ctx context.Context, key string, val []byte, ttl time.Duration) error {
-	if v == nil || v.client == nil {
+	client := v.ensureClient()
+	if client == nil {
 		return nil
 	}
 	c, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 	defer cancel()
-	return v.client.Do(c, v.client.B().Set().Key(key).Value(string(val)).Ex(ttl).Build()).Error()
+	return client.Do(c, client.B().Set().Key(key).Value(string(val)).Ex(ttl).Build()).Error()
 }
 
 func (v *ValkeyStore) SearchCacheVersion(ctx context.Context) string {
-	if v == nil || v.client == nil {
+	if v == nil || v.ensureClient() == nil {
 		return "0"
 	}
 	raw, err := v.Get(ctx, "fb:search:ver")
@@ -67,16 +106,23 @@ func (v *ValkeyStore) SearchCacheVersion(ctx context.Context) string {
 }
 
 func (v *ValkeyStore) BumpSearchCacheVersion(ctx context.Context) {
-	if v == nil || v.client == nil {
+	client := v.ensureClient()
+	if client == nil {
 		return
 	}
 	c, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 	defer cancel()
-	_ = v.client.Do(c, v.client.B().Incr().Key("fb:search:ver").Build()).Error()
+	_ = client.Do(c, client.B().Incr().Key("fb:search:ver").Build()).Error()
 }
 
 func (v *ValkeyStore) Close() {
-	if v != nil && v.client != nil {
+	if v == nil {
+		return
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.client != nil {
 		v.client.Close()
+		v.client = nil
 	}
 }

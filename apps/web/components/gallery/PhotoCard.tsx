@@ -1,12 +1,14 @@
 "use client";
 
 import { Bookmark, Download, ExternalLink, Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { ProgressiveImage } from "@/components/progressive-image/ProgressiveImage";
 
 interface PhotoCardProps {
   asset: ImageAsset;
   mode: GalleryMode;
+  priority?: boolean;
   liked: boolean;
   saved: boolean;
   onOpen: (asset: ImageAsset) => void;
@@ -18,6 +20,7 @@ interface PhotoCardProps {
 export function PhotoCard({
   asset,
   mode,
+  priority = false,
   liked,
   saved,
   onOpen,
@@ -25,13 +28,15 @@ export function PhotoCard({
   onToggleSave,
   onDownload
 }: PhotoCardProps) {
-  const title = asset.title || asset.altText || "Untitled";
+  const tGallery = useTranslations("gallery");
+  const tViewer = useTranslations("viewer");
+  const title = asset.title || asset.altText || tGallery("untitled");
   const author = asset.authorName || asset.originalSource;
   const aspect = mode === "grid" ? 1 : asset.aspectRatio;
 
   return (
     <article
-      className="group relative overflow-hidden rounded-2xl border transition-transform duration-150"
+      className="fb-card-visibility group relative overflow-hidden rounded-2xl border transition-shadow duration-150 hover:shadow-md"
       style={{
         backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)"
@@ -40,12 +45,14 @@ export function PhotoCard({
       <button
         type="button"
         onClick={() => onOpen(asset)}
-        className="block w-full text-left focus:outline-none focus-visible:ring-2"
+        className="block w-full overflow-hidden text-left focus:outline-none focus-visible:ring-2"
       >
         <ProgressiveImage
           src={asset.previewUrl || asset.thumbnailUrl}
           alt={asset.altText || title}
           aspectRatio={aspect}
+          priority={priority}
+          imgClassName="group-hover:scale-[1.02]"
         />
       </button>
 
@@ -56,7 +63,7 @@ export function PhotoCard({
             e.stopPropagation();
             onToggleLike(asset);
           }}
-          aria-label="Like"
+          aria-label={tViewer("like")}
           className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
           style={{
             backgroundColor: liked ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
@@ -73,7 +80,7 @@ export function PhotoCard({
               e.stopPropagation();
               onToggleSave(asset);
             }}
-            aria-label="Save"
+            aria-label={tViewer("save")}
             className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
             style={{
               backgroundColor: saved ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
@@ -91,7 +98,7 @@ export function PhotoCard({
               e.stopPropagation();
               onDownload?.(asset);
             }}
-            aria-label="Download"
+            aria-label={tViewer("download")}
             className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md"
             style={{
               backgroundColor: "rgba(16, 17, 16, 0.65)",
@@ -107,14 +114,14 @@ export function PhotoCard({
         <div className="min-w-0">
           <p className="truncate text-xs font-medium">{title}</p>
           <p className="truncate text-[11px]" style={{ color: "var(--fb-text-secondary)" }}>
-            {author} · {asset.license?.name || "Unknown"}
+            {author} · {asset.license?.name || tGallery("unknownLicense")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:hidden">
           <button
             type="button"
             onClick={() => onToggleSave(asset)}
-            aria-label="Save"
+            aria-label={tViewer("save")}
             className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{
               backgroundColor: "var(--fb-surface-container)",
@@ -127,7 +134,7 @@ export function PhotoCard({
             href={asset.sourcePageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Source"
+            aria-label={tGallery("source")}
             className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{
               backgroundColor: "var(--fb-surface-container)",

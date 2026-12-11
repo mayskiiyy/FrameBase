@@ -22,6 +22,11 @@ type Config struct {
 	UnsplashAccessKey         string
 	SessionSecret             string
 	PublicRegistrationEnabled bool
+	TurnstileSiteKey          string
+	TurnstileSecretKey        string
+	ResendAPIKey              string
+	ResendFrom                string
+	PublicBaseURL             string
 }
 
 func LoadConfig() Config {
@@ -46,6 +51,11 @@ func LoadConfig() Config {
 		UnsplashAccessKey:         os.Getenv("UNSPLASH_ACCESS_KEY"),
 		SessionSecret:             getEnv("SESSION_SECRET", "dev-insecure-change-me-in-production"),
 		PublicRegistrationEnabled: regEnabled,
+		TurnstileSiteKey:          strings.TrimSpace(os.Getenv("TURNSTILE_SITE_KEY")),
+		TurnstileSecretKey:        strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY")),
+		ResendAPIKey:              strings.TrimSpace(os.Getenv("RESEND_API_KEY")),
+		ResendFrom:                getEnv("RESEND_FROM", "Framebase <onboarding@resend.dev>"),
+		PublicBaseURL:             getEnv("PUBLIC_BASE_URL", "http://localhost:3000"),
 	}
 }
 

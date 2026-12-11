@@ -1,57 +1,58 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
-import type { ThemeMode } from "@framebase/shared-types";
+import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>("system");
+  const t = useTranslations("theme");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("fb-theme");
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      setMode(stored);
+    if (stored === "light" || stored === "dark") {
+      setTheme(stored);
+    } else {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const initial = prefersDark ? "dark" : "light";
+      setTheme(initial);
+      localStorage.setItem("fb-theme", initial);
     }
+    setMounted(true);
   }, []);
 
-  function applyTheme(next: ThemeMode) {
-    setMode(next);
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
     localStorage.setItem("fb-theme", next);
-    const isDark =
-      next === "dark" ||
-      (next === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.classList.toggle("dark", next === "dark");
   }
 
+  const label = theme === "dark" ? t("switchToLight") : t("switchToDark");
+
   return (
-    <div
-      className="inline-flex items-center gap-1 rounded-full p-1"
-      style={{ backgroundColor: "var(--fb-surface-container)" }}
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={label}
+      title={label}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors duration-150 hover:opacity-90"
+      style={{
+        backgroundColor: "var(--fb-surface)",
+        borderColor: "var(--fb-elevated-surface)",
+        color: "var(--fb-text-primary)"
+      }}
     >
-      {(
-        [
-          { id: "light", Icon: Sun, label: "Light" },
-          { id: "dark", Icon: Moon, label: "Dark" },
-          { id: "system", Icon: Monitor, label: "System" }
-        ] as const
-      ).map(({ id, Icon, label }) => {
-        const active = mode === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-label={label}
-            onClick={() => applyTheme(id)}
-            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150"
-            style={{
-              backgroundColor: active ? "var(--fb-primary)" : "transparent",
-              color: active ? "var(--fb-on-primary)" : "var(--fb-text-secondary)"
-            }}
-          >
-            <Icon className="h-4 w-4" />
-          </button>
-        );
-      })}
-    </div>
+      {mounted ? (
+        theme === "dark" ? (
+          <Sun className="h-4 w-4" style={{ color: "var(--fb-brand-accent)" }} />
+        ) : (
+          <Moon className="h-4 w-4" />
+        )
+      ) : (
+        <span className="h-4 w-4" />
+      )}
+    </button>
   );
 }

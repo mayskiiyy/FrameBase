@@ -16,7 +16,25 @@
     "licenses": "Licenses",
     "profile": "Profile",
     "menu": "Menu",
-    "collapse": "Collapse sidebar"
+    "collapse": "Collapse sidebar",
+    "studio": "Studio",
+    "notifications": "Notifications",
+    "moderation": "Moderation",
+    "settings": "Settings",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "logout": "Sign out",
+    "language": "Language"
+  },
+  "categories": {
+    "all": "All",
+    "architecture": "Architecture",
+    "nature": "Nature",
+    "space": "Space & NASA",
+    "painting": "Fine Art",
+    "botany": "Botany",
+    "minimalism": "Minimalism",
+    "portrait": "Portraits"
   },
   "search": {
     "placeholder": "Search photos, museums, NASA, Wikimedia...",
@@ -43,7 +61,11 @@
     "partialBanner": "Some external sources did not respond in time; showing available results.",
     "retry": "Retry",
     "emptyTitle": "No images matched your query",
-    "emptySubtitle": "Try another keyword or relax active filters."
+    "emptySubtitle": "Try another keyword or relax active filters.",
+    "untitled": "Untitled",
+    "unknownLicense": "License unknown",
+    "imageUnavailable": "Image unavailable",
+    "source": "Source"
   },
   "viewer": {
     "aboutImage": "About this image",
@@ -63,6 +85,52 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInSubtitle": "Access your library, following feed, and studio.",
+    "identifierLabel": "Email or username",
+    "identifierPlaceholder": "you@example.com or username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "signInButton": "Sign in",
+    "signingIn": "Signing in...",
+    "noAccount": "No account yet?",
+    "createAccountLink": "Create account",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Join Framebase to follow photographers, save synced collections, and publish photos.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "alice_photo",
+    "usernameHint": "3-30 lowercase letters, numbers, or underscores",
+    "displayNameLabel": "Display name",
+    "displayNamePlaceholder": "Alice",
+    "passwordMinLabel": "Password (min 8 chars)",
+    "createAccountButton": "Create account",
+    "creatingAccount": "Creating account...",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "turnstileRequired": "Please complete the human verification check.",
+    "turnstileFailed": "Human verification failed. Please try again.",
+    "registrationDisabled": "Public registration is currently disabled by the administrator.",
+    "invalidCredentials": "Invalid email/username or password.",
+    "registrationFailed": "Registration failed.",
+    "networkError": "Network error. Please try again.",
+    "checkEmailTitle": "Check your email",
+    "checkEmailSubtitle": "We sent a verification link to {email}. Open the link in your inbox to activate your account.",
+    "resendButton": "Resend verification email",
+    "resending": "Sending...",
+    "resendSent": "Verification email sent again. Please check your inbox and spam folder.",
+    "emailNotVerified": "Please verify your email address before signing in.",
+    "verifyTitle": "Email verification",
+    "verifying": "Verifying your email...",
+    "verifySuccess": "Your email is verified! Your account is now active.",
+    "verifyContinue": "Go to profile",
+    "verifyInvalid": "This verification link is invalid or has expired.",
+    "verifyMissingToken": "Verification token is missing.",
+    "backToSignIn": "Back to sign in"
   }
 }
