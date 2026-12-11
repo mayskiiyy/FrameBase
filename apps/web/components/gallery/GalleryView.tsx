@@ -32,7 +32,7 @@ export function GalleryView({
             <PhotoCard
               asset={asset}
               mode={mode}
-              priority={idx < 6}
+              priority={idx < 12}
               liked={likedIds.has(asset.id)}
               saved={savedIds.has(asset.id)}
               onOpen={onOpen}
@@ -64,7 +64,7 @@ export function GalleryView({
               <PhotoCard
                 asset={asset}
                 mode={mode}
-                priority={idx < 6}
+                priority={idx < 12}
                 liked={likedIds.has(asset.id)}
                 saved={savedIds.has(asset.id)}
                 onOpen={onOpen}
@@ -85,7 +85,7 @@ export function GalleryView({
           key={asset.id}
           asset={asset}
           mode={mode}
-          priority={idx < 6}
+          priority={idx < 12}
           liked={likedIds.has(asset.id)}
           saved={savedIds.has(asset.id)}
           onOpen={onOpen}

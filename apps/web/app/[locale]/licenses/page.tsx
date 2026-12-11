@@ -1,24 +1,32 @@
+import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 
-const LICENSES = [
-  { code: "CC0", summary: "Public domain dedication. Commercial use and modifications permitted." },
-  { code: "Public Domain", summary: "Free of known copyright restrictions. Verify per-asset provenance." },
-  { code: "CC BY 4.0", summary: "Commercial use and modifications permitted with author attribution." },
-  { code: "CC BY-SA 4.0", summary: "Attribution required; adaptations must share the same license." },
-  { code: "CC BY-NC 4.0", summary: "Non-commercial use only with attribution." },
-  { code: "NASA Media Guidelines", summary: "Generally non-commercial/educational; no implied NASA endorsement." },
-  { code: "All Rights Reserved", summary: "Viewing only on Framebase; third-party reuse requires permission." }
-];
+export default async function LicensesPage({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "licenses" });
 
-export default function LicensesPage() {
+  const licenses = [
+    { code: "CC0", summary: t("cc0") },
+    { code: t("publicDomainName"), summary: t("publicDomain") },
+    { code: "CC BY 4.0", summary: t("ccBy") },
+    { code: "CC BY-SA 4.0", summary: t("ccBySa") },
+    { code: "CC BY-NC 4.0", summary: t("ccByNc") },
+    { code: t("nasaName"), summary: t("nasa") },
+    { code: t("allRightsReservedName"), summary: t("allRightsReserved") }
+  ];
+
   return (
     <AppShell>
-      <h1 className="mb-4 text-2xl font-semibold">Licenses</h1>
+      <h1 className="mb-4 text-2xl font-semibold">{t("title")}</h1>
       <div className="grid gap-3 md:grid-cols-2">
-        {LICENSES.map((item) => (
+        {licenses.map((item) => (
           <div
             key={item.code}
-            className="rounded-2xl border p-4"
+            className="fb-fade-up rounded-2xl border p-4 transition-all duration-150 hover:border-[var(--fb-outline)]"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)"

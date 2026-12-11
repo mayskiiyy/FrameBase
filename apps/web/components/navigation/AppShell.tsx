@@ -67,7 +67,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`hidden shrink-0 flex-col border-r transition-all duration-150 md:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r transition-all duration-150 md:flex ${
           collapsed ? "w-[72px]" : "w-[240px]"
         }`}
         style={{
@@ -76,15 +76,15 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
         }}
       >
         <div className="flex h-16 items-center justify-between px-4">
-          <Link href={`/${locale}`} className="flex items-center gap-2.5 overflow-hidden">
-            <FramebaseLogo size={36} />
-            {!collapsed && <span className="text-base font-semibold tracking-tight">{t("brand.name")}</span>}
+          <Link href={`/${locale}`} className="group flex items-center gap-2.5 overflow-hidden">
+            <FramebaseLogo size={36} className="group-hover:scale-105" />
+            {!collapsed && <span className="text-base font-semibold tracking-tight transition-colors group-hover:text-[var(--fb-primary)]">{t("brand.name")}</span>}
           </Link>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-label={t("nav.collapse")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            className="flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 hover:bg-[var(--fb-surface-container)] hover:text-[var(--fb-text-primary)] active:scale-95"
             style={{ color: "var(--fb-text-secondary)" }}
           >
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -98,13 +98,13 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
               <Link
                 key={href}
                 href={href}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150"
+                className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
                 style={{
-                  backgroundColor: active ? "var(--fb-primary-container)" : "transparent",
+                  backgroundColor: active ? "var(--fb-primary-container)" : undefined,
                   color: active ? "var(--fb-on-primary-container)" : "var(--fb-text-primary)"
                 }}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110" />
                 {!collapsed && <span className="truncate">{label}</span>}
               </Link>
             );
@@ -144,22 +144,25 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
           )}
           <Link
             href={`/${locale}/settings`}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2"
-            style={{ color: "var(--fb-text-secondary)" }}
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
+            style={{
+              backgroundColor: pathname === `/${locale}/settings` ? "var(--fb-primary-container)" : "transparent",
+              color: pathname === `/${locale}/settings` ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
+            }}
           >
             <Settings className="h-4 w-4 shrink-0" />
             {!collapsed && <span>{t("nav.settings")}</span>}
           </Link>
           <Link
             href={`/${locale}/sources`}
-            className="block rounded-xl px-3 py-2"
+            className="block rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
             style={{ color: "var(--fb-text-secondary)" }}
           >
             {collapsed ? "API" : t("nav.sources")}
           </Link>
           <Link
             href={`/${locale}/licenses`}
-            className="block rounded-xl px-3 py-2"
+            className="block rounded-xl px-3 py-2 transition-colors hover:bg-[var(--fb-surface-container)]"
             style={{ color: "var(--fb-text-secondary)" }}
           >
             {collapsed ? "CC" : t("nav.licenses")}
@@ -178,7 +181,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
           <div className="flex items-center gap-3">
             <form
               onSubmit={submitSearch}
-              className="flex flex-1 items-center gap-2 rounded-2xl border px-3.5 py-2"
+              className="flex flex-1 items-center gap-2 rounded-2xl border px-3.5 py-2 transition-all duration-150 hover:border-[var(--fb-outline)] focus-within:border-[var(--fb-primary)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--fb-primary)_16%,transparent)]"
               style={{
                 backgroundColor: "var(--fb-surface)",
                 borderColor: "var(--fb-elevated-surface)"
@@ -195,7 +198,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
               <Link
                 href={`/${locale}/tools`}
                 aria-label={t("search.visualSearch")}
-                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1 text-xs font-medium sm:inline-flex"
+                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1 text-xs font-medium transition-all duration-150 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
                 style={{
                   backgroundColor: "var(--fb-primary-container)",
                   color: "var(--fb-on-primary-container)"
@@ -208,7 +211,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
 
             <Link
               href={`/${locale}/upload`}
-              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium sm:inline-flex"
+              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] sm:inline-flex"
               style={{
                 backgroundColor: "var(--fb-primary)",
                 color: "var(--fb-on-primary)"
@@ -245,29 +248,17 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 </button>
               </div>
             ) : (
-              <div className="hidden items-center gap-2 sm:flex">
-                <Link
-                  href={`/${locale}/login`}
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium transition-colors duration-150 hover:opacity-90"
-                  style={{
-                    backgroundColor: "var(--fb-surface)",
-                    borderColor: "var(--fb-elevated-surface)"
-                  }}
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>{t("nav.signIn")}</span>
-                </Link>
-                <Link
-                  href={`/${locale}/register`}
-                  className="hidden shrink-0 items-center whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-opacity duration-150 hover:opacity-90 lg:inline-flex"
-                  style={{
-                    backgroundColor: "var(--fb-surface-container)",
-                    color: "var(--fb-text-primary)"
-                  }}
-                >
-                  <span>{t("nav.register")}</span>
-                </Link>
-              </div>
+              <Link
+                href={`/${locale}/login`}
+                className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium transition-all duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.98] sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--fb-surface)",
+                  borderColor: "var(--fb-elevated-surface)"
+                }}
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>{t("nav.signIn")}</span>
+              </Link>
             )}
 
             <LocaleSwitcher />

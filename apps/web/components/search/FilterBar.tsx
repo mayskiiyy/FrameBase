@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LayoutGrid, Rows3, Columns3, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { GalleryMode } from "@framebase/shared-types";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export interface ActiveFilters {
   orientation: string;
@@ -40,42 +41,33 @@ export function FilterBar({
   const tGallery = useTranslations("gallery");
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  const orientationOptions = [
+    { value: "", label: tSearch("allOrientations") },
+    { value: "landscape", label: tSearch("landscape") },
+    { value: "portrait", label: tSearch("portrait") },
+    { value: "square", label: tSearch("square") }
+  ];
+
+  const sourceOptions = SOURCES.map((s) => ({
+    value: s.id,
+    label: s.labelKey ? tSearch(s.labelKey) : (s.label ?? s.id)
+  }));
+
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
-      <select
-        aria-label={tSearch("orientation")}
+      <CustomSelect
+        ariaLabel={tSearch("orientation")}
         value={filters.orientation}
-        onChange={(e) => onFiltersChange({ ...filters, orientation: e.target.value })}
-        className="h-9 rounded-xl border px-3 text-xs font-medium outline-none"
-        style={{
-          backgroundColor: "var(--fb-surface)",
-          borderColor: "var(--fb-elevated-surface)",
-          color: "var(--fb-text-primary)"
-        }}
-      >
-        <option value="">{tSearch("allOrientations")}</option>
-        <option value="landscape">{tSearch("landscape")}</option>
-        <option value="portrait">{tSearch("portrait")}</option>
-        <option value="square">{tSearch("square")}</option>
-      </select>
+        options={orientationOptions}
+        onChange={(value) => onFiltersChange({ ...filters, orientation: value })}
+      />
 
-      <select
-        aria-label={tSearch("allSources")}
+      <CustomSelect
+        ariaLabel={tSearch("allSources")}
         value={filters.provider}
-        onChange={(e) => onFiltersChange({ ...filters, provider: e.target.value })}
-        className="h-9 rounded-xl border px-3 text-xs font-medium outline-none"
-        style={{
-          backgroundColor: "var(--fb-surface)",
-          borderColor: "var(--fb-elevated-surface)",
-          color: "var(--fb-text-primary)"
-        }}
-      >
-        {SOURCES.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.labelKey ? tSearch(s.labelKey) : s.label}
-          </option>
-        ))}
-      </select>
+        options={sourceOptions}
+        onChange={(value) => onFiltersChange({ ...filters, provider: value })}
+      />
 
       <button
         type="button"
@@ -85,11 +77,12 @@ export function FilterBar({
             commercial: filters.commercial === "allowed" ? "" : "allowed"
           })
         }
-        className="h-9 rounded-xl border px-3 text-xs font-medium transition-colors duration-150"
+        className="h-9 rounded-xl border px-3 text-xs font-medium transition-all duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
         style={{
           backgroundColor:
             filters.commercial === "allowed" ? "var(--fb-primary-container)" : "var(--fb-surface)",
-          borderColor: "var(--fb-elevated-surface)",
+          borderColor:
+            filters.commercial === "allowed" ? "var(--fb-primary)" : "var(--fb-elevated-surface)",
           color:
             filters.commercial === "allowed"
               ? "var(--fb-on-primary-container)"
@@ -102,10 +95,10 @@ export function FilterBar({
       <button
         type="button"
         onClick={() => onFiltersChange({ ...filters, safeSearch: !filters.safeSearch })}
-        className="h-9 rounded-xl border px-3 text-xs font-medium transition-colors duration-150"
+        className="h-9 rounded-xl border px-3 text-xs font-medium transition-all duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
         style={{
           backgroundColor: filters.safeSearch ? "var(--fb-primary-container)" : "var(--fb-surface)",
-          borderColor: "var(--fb-elevated-surface)",
+          borderColor: filters.safeSearch ? "var(--fb-primary)" : "var(--fb-elevated-surface)",
           color: filters.safeSearch ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
         }}
       >
@@ -150,10 +143,11 @@ export function FilterBar({
               onClick={() => onModeChange(id)}
               aria-label={label}
               title={label}
-              className="flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150"
+              className="flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 hover:text-[var(--fb-text-primary)] active:scale-[0.97]"
               style={{
                 backgroundColor: active ? "var(--fb-surface)" : "transparent",
-                color: active ? "var(--fb-text-primary)" : "var(--fb-text-secondary)"
+                color: active ? "var(--fb-text-primary)" : "var(--fb-text-secondary)",
+                boxShadow: active ? "0 1px 3px rgba(0, 0, 0, 0.12)" : "none"
               }}
             >
               <Icon className="h-3.5 w-3.5" />

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AppShell } from "@/components/navigation/AppShell";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -15,6 +15,8 @@ interface SessionItem {
 
 export default function SettingsPage() {
   const locale = useLocale();
+  const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
   const { user, loading, apiFetch, logout } = useAuth();
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
@@ -60,9 +62,9 @@ export default function SettingsPage() {
       body: JSON.stringify({ safeSearch, saveHistory })
     });
     if (res.ok && sRes.ok) {
-      setStatus("Saved");
+      setStatus(tCommon("saved"));
     } else {
-      setStatus("Failed to save");
+      setStatus(tCommon("failedToSave"));
     }
   }
 
@@ -90,11 +92,11 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
-        <h1 className="text-2xl font-semibold">Settings</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
 
         {loading ? (
           <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Loading...
+            {tCommon("loading")}
           </p>
         ) : !user ? (
           <div
@@ -104,13 +106,13 @@ export default function SettingsPage() {
               borderColor: "var(--fb-elevated-surface)"
             }}
           >
-            <p className="text-sm font-medium">Sign in to manage account settings and active sessions.</p>
+            <p className="text-sm font-medium">{t("signInPrompt")}</p>
             <Link
               href={`/${locale}/login`}
-              className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium"
+              className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
               style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
             >
-              Sign in
+              {tCommon("signIn")}
             </Link>
           </div>
         ) : (
@@ -123,91 +125,75 @@ export default function SettingsPage() {
                 borderColor: "var(--fb-elevated-surface)"
               }}
             >
-              <h2 className="text-base font-semibold">Profile & Preferences</h2>
+              <h2 className="text-base font-semibold">{t("profileTitle")}</h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium">Display name</label>
+                  <label className="mb-1 block text-xs font-medium">{t("displayName")}</label>
                   <input
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
-                    style={{
-                      backgroundColor: "var(--fb-surface-container)",
-                      borderColor: "var(--fb-elevated-surface)"
-                    }}
+                    className="fb-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">Location</label>
+                  <label className="mb-1 block text-xs font-medium">{t("location")}</label>
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
-                    style={{
-                      backgroundColor: "var(--fb-surface-container)",
-                      borderColor: "var(--fb-elevated-surface)"
-                    }}
+                    className="fb-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium">Website</label>
+                <label className="mb-1 block text-xs font-medium">{t("website")}</label>
                 <input
                   type="url"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
-                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
-                  style={{
-                    backgroundColor: "var(--fb-surface-container)",
-                    borderColor: "var(--fb-elevated-surface)"
-                  }}
+                  className="fb-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium">Bio</label>
+                <label className="mb-1 block text-xs font-medium">{t("bio")}</label>
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
-                  style={{
-                    backgroundColor: "var(--fb-surface-container)",
-                    borderColor: "var(--fb-elevated-surface)"
-                  }}
+                  className="fb-input"
                 />
               </div>
 
               <div className="flex flex-wrap gap-5 text-xs">
-                <label className="flex items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={safeSearch}
                     onChange={(e) => setSafeSearch(e.target.checked)}
                   />
-                  <span>Safe Search enabled</span>
+                  <span>{t("safeSearchEnabled")}</span>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={saveHistory}
                     onChange={(e) => setSaveHistory(e.target.checked)}
                   />
-                  <span>Save search & view history</span>
+                  <span>{t("saveHistoryEnabled")}</span>
                 </label>
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   type="submit"
-                  className="rounded-xl px-4 py-2 text-xs font-medium"
+                  className="rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
                   style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
                 >
-                  Save changes
+                  {tCommon("saveChanges")}
                 </button>
                 {status && <span className="text-xs">{status}</span>}
               </div>
@@ -221,14 +207,14 @@ export default function SettingsPage() {
               }}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold">Active Sessions</h2>
+                <h2 className="text-base font-semibold">{t("activeSessions")}</h2>
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="rounded-xl border px-3 py-1.5 text-xs font-medium"
+                  className="rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors duration-150 hover:bg-[var(--fb-surface-container)]"
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
-                  Sign out
+                  {tCommon("signOut")}
                 </button>
               </div>
 
@@ -241,18 +227,20 @@ export default function SettingsPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium">
-                        {s.userAgent || "Browser session"} {s.current ? "(Current)" : ""}
+                        {s.userAgent || t("browserSession")} {s.current ? t("current") : ""}
                       </p>
-                      <p style={{ color: "var(--fb-text-secondary)" }}>Created {s.createdAt.slice(0, 10)}</p>
+                      <p style={{ color: "var(--fb-text-secondary)" }}>
+                        {t("createdAt", { date: s.createdAt.slice(0, 10) })}
+                      </p>
                     </div>
                     {!s.current && (
                       <button
                         type="button"
                         onClick={() => void revokeSession(s.id)}
-                        className="rounded-lg border px-2.5 py-1 text-xs"
+                        className="rounded-lg border px-2.5 py-1 text-xs transition-colors duration-150 hover:bg-[var(--fb-surface)]"
                         style={{ borderColor: "var(--fb-elevated-surface)" }}
                       >
-                        Revoke
+                        {t("revoke")}
                       </button>
                     )}
                   </div>
@@ -268,18 +256,18 @@ export default function SettingsPage() {
               }}
             >
               <div>
-                <h2 className="text-base font-semibold">Privacy & Data</h2>
+                <h2 className="text-base font-semibold">{t("privacyTitle")}</h2>
                 <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-                  Export your account profile, settings, and likes as JSON.
+                  {t("privacyDesc")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => void exportMyData()}
-                className="rounded-xl border px-4 py-2 text-xs font-medium"
+                className="rounded-xl border px-4 py-2 text-xs font-medium transition-colors duration-150 hover:bg-[var(--fb-surface-container)]"
                 style={{ borderColor: "var(--fb-elevated-surface)" }}
               >
-                Export data
+                {t("exportData")}
               </button>
             </section>
           </>

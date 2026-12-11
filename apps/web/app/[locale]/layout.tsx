@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
@@ -9,10 +9,66 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ThemeScript } from "@/components/theme/ThemeScript";
 import "../globals.css";
 
-export const metadata: Metadata = {
-  title: "Framebase — Find your next frame.",
-  description: "Visual discovery platform and open photography bank."
-};
+const baseUrl = (process.env.PUBLIC_BASE_URL || "https://framebase.mayskiy.pp.ua").replace(/\/$/, "");
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const safeLocale = hasLocale(routing.locales, locale) ? locale : "en";
+  const t = await getTranslations({ locale: safeLocale, namespace: "seo" });
+
+  const title = t("title");
+  const description = t("description");
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: title,
+      template: "%s — Framebase"
+    },
+    description,
+    applicationName: "Framebase",
+    keywords: [
+      "Framebase",
+      "open photography",
+      "public domain images",
+      "CC0",
+      "NASA images",
+      "Wikimedia Commons",
+      "museum archives",
+      "visual search"
+    ],
+    alternates: {
+      canonical: `/${safeLocale}`,
+      languages: {
+        en: "/en",
+        ru: "/ru",
+        uk: "/uk",
+        pl: "/pl"
+      }
+    },
+    openGraph: {
+      type: "website",
+      siteName: "Framebase",
+      locale: safeLocale,
+      url: `${baseUrl}/${safeLocale}`,
+      title,
+      description
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description
+    },
+    robots: {
+      index: true,
+      follow: true
+    }
+  };
+}
 
 export default async function LocaleLayout({
   children,
@@ -28,10 +84,26 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Framebase",
+    url: `${baseUrl}/${locale}`,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${baseUrl}/${locale}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string"
+    }
+  };
+
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body>
         <NextIntlClientProvider messages={messages}>

@@ -33,7 +33,7 @@ export function InfiniteFeed({
           onLoadMore();
         }
       },
-      { rootMargin: "900px 0px" }
+      { rootMargin: "1800px 0px" }
     );
 
     observer.observe(node);

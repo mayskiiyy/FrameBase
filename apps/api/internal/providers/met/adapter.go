@@ -75,8 +75,8 @@ type objectPayload struct {
 func (a *Adapter) Search(ctx context.Context, req providers.SearchRequest) (providers.SearchResult, error) {
 	offset := providers.ParseOffsetCursor(req.Cursor, 0)
 	limit := req.Limit
-	if limit <= 0 || limit > 12 {
-		limit = 10
+	if limit <= 0 || limit > 8 {
+		limit = 8
 	}
 	q := strings.TrimSpace(req.Query)
 	if q == "" {
@@ -105,7 +105,7 @@ func (a *Adapter) Search(ctx context.Context, req providers.SearchRequest) (prov
 	}
 
 	results := make([]*providers.ImageAsset, len(ids))
-	sem := make(chan struct{}, 4)
+	sem := make(chan struct{}, 8)
 	var wg sync.WaitGroup
 	for i, objID := range ids {
 		wg.Add(1)

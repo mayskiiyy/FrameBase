@@ -36,7 +36,7 @@ export function PhotoCard({
 
   return (
     <article
-      className="fb-card-visibility group relative overflow-hidden rounded-2xl border transition-shadow duration-150 hover:shadow-md"
+      className="fb-card-visibility fb-fade-up group relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--fb-outline)] hover:shadow-lg"
       style={{
         backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)"
@@ -45,18 +45,19 @@ export function PhotoCard({
       <button
         type="button"
         onClick={() => onOpen(asset)}
-        className="block w-full overflow-hidden text-left focus:outline-none focus-visible:ring-2"
+        className="relative block w-full overflow-hidden text-left focus:outline-none focus-visible:ring-2"
       >
         <ProgressiveImage
           src={asset.previewUrl || asset.thumbnailUrl}
           alt={asset.altText || title}
           aspectRatio={aspect}
           priority={priority}
-          imgClassName="group-hover:scale-[1.02]"
+          imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
       </button>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5 opacity-0 transition-all duration-200 group-focus-within:opacity-100 group-hover:opacity-100 sm:pointer-events-auto">
         <button
           type="button"
           onClick={(e) => {
@@ -64,7 +65,7 @@ export function PhotoCard({
             onToggleLike(asset);
           }}
           aria-label={tViewer("like")}
-          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
+          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 active:scale-95"
           style={{
             backgroundColor: liked ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
             color: liked ? "var(--fb-on-primary)" : "#FFFFFF"
@@ -81,7 +82,7 @@ export function PhotoCard({
               onToggleSave(asset);
             }}
             aria-label={tViewer("save")}
-            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-150"
+            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 active:scale-95"
             style={{
               backgroundColor: saved ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
               color: saved ? "var(--fb-on-primary)" : "#FFFFFF"
@@ -99,7 +100,7 @@ export function PhotoCard({
               onDownload?.(asset);
             }}
             aria-label={tViewer("download")}
-            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md"
+            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 hover:bg-black/80 active:scale-95"
             style={{
               backgroundColor: "rgba(16, 17, 16, 0.65)",
               color: "#FFFFFF"

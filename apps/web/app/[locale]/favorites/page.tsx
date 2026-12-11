@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Bookmark, Download, FolderPlus, LayoutGrid, Rows3, Sparkles, Trash2 } from "lucide-react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -10,6 +11,9 @@ import { CollectionPickerModal } from "@/components/library/CollectionPickerModa
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
 
 export default function FavoritesPage() {
+  const t = useTranslations("favorites");
+  const tGallery = useTranslations("gallery");
+  const tCommon = useTranslations("common");
   const {
     user,
     loading,
@@ -54,7 +58,7 @@ export default function FavoritesPage() {
 
   async function handleImportGuest() {
     const count = await syncGuestFavorites();
-    setSyncNotice(`Imported ${count} saved frames to your account.`);
+    setSyncNotice(t("importedNotice", { count }));
   }
 
   const activeAsset = selectedIdx !== null ? filtered[selectedIdx] ?? null : null;
@@ -63,9 +67,9 @@ export default function FavoritesPage() {
     <AppShell>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Favorites</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Personal visual library ({favorites.length}) · Separate from Likes
+            {t("subtitle", { count: favorites.length })}
           </p>
         </div>
 
@@ -74,8 +78,8 @@ export default function FavoritesPage() {
             type="search"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Filter favorites..."
-            className="rounded-xl border px-3 py-1.5 text-xs outline-none"
+            placeholder={t("filterPlaceholder")}
+            className="rounded-xl border px-3 py-1.5 text-xs outline-none transition-colors focus:border-[var(--fb-primary)]"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)"
@@ -91,16 +95,16 @@ export default function FavoritesPage() {
           >
             {(
               [
-                { id: "masonry", Icon: LayoutGrid, label: "Masonry" },
-                { id: "justified", Icon: Rows3, label: "Justified" },
-                { id: "grid", Icon: Sparkles, label: "Grid" }
+                { id: "masonry", Icon: LayoutGrid, label: tGallery("masonry") },
+                { id: "justified", Icon: Rows3, label: tGallery("justified") },
+                { id: "grid", Icon: Sparkles, label: tGallery("grid") }
               ] as const
             ).map(({ id, Icon, label }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setMode(id)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 hover:text-[var(--fb-text-primary)]"
                 style={{
                   backgroundColor: mode === id ? "var(--fb-primary-container)" : "transparent",
                   color: mode === id ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
@@ -116,14 +120,14 @@ export default function FavoritesPage() {
             <button
               type="button"
               onClick={exportJSON}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium"
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors duration-150 hover:bg-[var(--fb-surface-container)]"
               style={{
                 backgroundColor: "var(--fb-surface)",
                 borderColor: "var(--fb-elevated-surface)"
               }}
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Export JSON</span>
+              <span>{tCommon("exportJson")}</span>
             </button>
           )}
         </div>
@@ -138,14 +142,14 @@ export default function FavoritesPage() {
             color: "var(--fb-on-primary-container)"
           }}
         >
-          <span>You have {guestFavCount} locally saved browser bookmarks ready to sync.</span>
+          <span>{t("guestNotice", { count: guestFavCount })}</span>
           <button
             type="button"
             onClick={() => void handleImportGuest()}
-            className="rounded-xl px-3 py-1.5 font-medium"
+            className="rounded-xl px-3 py-1.5 font-medium transition-opacity hover:opacity-90"
             style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
           >
-            Import to account
+            {t("importToAccount")}
           </button>
         </div>
       )}
@@ -182,10 +186,10 @@ export default function FavoritesPage() {
         >
           <Bookmark className="mx-auto mb-3 h-7 w-7" style={{ color: "var(--fb-primary)" }} />
           <p className="text-sm font-medium">
-            {favorites.length === 0 ? "No saved frames yet" : "No favorites match your filter"}
+            {favorites.length === 0 ? t("emptyTitle") : t("emptyFilterTitle")}
           </p>
           <p className="mt-1 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Bookmark photos from Discover or Search to build your personal visual library.
+            {t("emptySubtitle")}
           </p>
         </div>
       ) : (
@@ -215,7 +219,7 @@ export default function FavoritesPage() {
             style={{ color: "var(--fb-error)" }}
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Clear local list</span>
+            <span>{t("clearLocal")}</span>
           </button>
         </div>
       )}
@@ -232,7 +236,7 @@ export default function FavoritesPage() {
             }}
           >
             <FolderPlus className="h-3.5 w-3.5" />
-            <span>Add to Collection</span>
+            <span>{t("addToCollection")}</span>
           </button>
         </div>
       )}

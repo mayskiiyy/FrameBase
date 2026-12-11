@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 
 const backendBase = (process.env.INTERNAL_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
@@ -21,15 +22,21 @@ async function fetchProviders(): Promise<ProviderItem[]> {
   }
 }
 
-export default async function SourcesPage() {
+export default async function SourcesPage({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "sources" });
   const providers = await fetchProviders();
 
   return (
     <AppShell>
       <div className="mb-5">
-        <h1 className="text-2xl font-semibold">Image Sources</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="mt-1 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-          Live provider registry status from Framebase API.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -41,14 +48,14 @@ export default async function SourcesPage() {
             borderColor: "var(--fb-elevated-surface)"
           }}
         >
-          Provider registry unavailable while backend API is offline.
+          {t("unavailable")}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {providers.map((p) => (
             <div
               key={p.id}
-              className="rounded-2xl border p-4"
+              className="fb-fade-up rounded-2xl border p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--fb-outline)] hover:shadow-md"
               style={{
                 backgroundColor: "var(--fb-surface)",
                 borderColor: "var(--fb-elevated-surface)"
@@ -69,11 +76,15 @@ export default async function SourcesPage() {
                         : "var(--fb-text-secondary)"
                   }}
                 >
-                  {p.enabled && p.approved ? "Active" : !p.approved ? "Approval Locked" : "Disabled"}
+                  {p.enabled && p.approved
+                    ? t("active")
+                    : !p.approved
+                      ? t("approvalLocked")
+                      : t("disabled")}
                 </span>
               </div>
               <p className="mt-2 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-                ID: {p.id} · Weight: {p.weight}
+                {t("meta", { id: p.id, weight: p.weight })}
               </p>
             </div>
           ))}

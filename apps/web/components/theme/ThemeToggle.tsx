@@ -22,11 +22,31 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
+  function applyTheme(next: "light" | "dark") {
     setTheme(next);
     localStorage.setItem("fb-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
+  }
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+
+    if (!prefersReducedMotion && typeof doc.startViewTransition === "function") {
+      doc.startViewTransition(() => {
+        applyTheme(next);
+      });
+      return;
+    }
+
+    document.documentElement.classList.add("fb-theme-transitioning");
+    applyTheme(next);
+    window.setTimeout(() => {
+      document.documentElement.classList.remove("fb-theme-transitioning");
+    }, 220);
   }
 
   const label = theme === "dark" ? t("switchToLight") : t("switchToDark");
@@ -37,7 +57,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors duration-150 hover:opacity-90"
+      className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.95]"
       style={{
         backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)",
@@ -46,9 +66,12 @@ export function ThemeToggle() {
     >
       {mounted ? (
         theme === "dark" ? (
-          <Sun className="h-4 w-4" style={{ color: "var(--fb-brand-accent)" }} />
+          <Sun
+            className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110"
+            style={{ color: "var(--fb-brand-accent)" }}
+          />
         ) : (
-          <Moon className="h-4 w-4" />
+          <Moon className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
         )
       ) : (
         <span className="h-4 w-4" />

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
 import { GalleryView } from "@/components/gallery/GalleryView";
@@ -19,6 +19,8 @@ interface FollowEntry {
 
 export default function FollowingPage() {
   const locale = useLocale();
+  const t = useTranslations("following");
+  const tCommon = useTranslations("common");
   const { user, loading, apiFetch } = useAuth();
   const {
     likedIds,
@@ -52,9 +54,9 @@ export default function FollowingPage() {
   return (
     <AppShell>
       <div className="mb-5">
-        <h1 className="text-2xl font-semibold">Following</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-          Updates from native and external authors you follow.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -66,13 +68,13 @@ export default function FollowingPage() {
             borderColor: "var(--fb-elevated-surface)"
           }}
         >
-          <p className="text-sm font-medium">Sign in to follow authors and view your personalized feed.</p>
+          <p className="text-sm font-medium">{t("signInPrompt")}</p>
           <Link
             href={`/${locale}/login`}
-            className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium"
+            className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
             style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
           >
-            Sign in
+            {tCommon("signIn")}
           </Link>
         </div>
       ) : (
@@ -108,7 +110,7 @@ export default function FollowingPage() {
                 color: "var(--fb-text-secondary)"
               }}
             >
-              Follow authors from any photo card or profile to populate this feed.
+              {t("empty")}
             </div>
           ) : (
             <GalleryView

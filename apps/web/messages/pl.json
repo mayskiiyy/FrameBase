@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Framebase",
-    "slogan": "Find your next frame."
+    "slogan": "Znajdź swój kolejny kadr."
   },
   "nav": {
     "discover": "Odkrywaj",
@@ -132,5 +132,129 @@
     "verifyInvalid": "Link weryfikacyjny jest nieprawidłowy lub wygasł.",
     "verifyMissingToken": "Brak tokenu weryfikacyjnego.",
     "backToSignIn": "Powrót do logowania"
+  },
+  "seo": {
+    "title": "Framebase — Otwarty bank zdjęć i wyszukiwarka wizualna",
+    "description": "Przeszukuj miliony zdjęć i archiwów muzealnych z NASA, Wikimedia Commons, The Met, Openverse i Cleveland Museum w jednym szybkim interfejsie."
+  },
+  "landing": {
+    "badge": "100% za darmo · Otwarty bank zdjęć i archiwa muzealne",
+    "heroTitle": "Znajdź swój kolejny kadr.",
+    "heroSubtitle": "Jedno wyszukiwanie wizualne w archiwach NASA, Wikimedia Commons, The Met, Openverse, Cleveland Museum i pracach autorów — z jasnymi licencjami i moodboardami.",
+    "ctaExplore": "Odkryj katalog",
+    "ctaRegister": "Utwórz darmowe konto",
+    "ctaLearnMore": "O projekcie",
+    "sourcesTitle": "Podłączone otwarte archiwa",
+    "featuresTitle": "Stworzone dla projektantów, badaczy i fotografów",
+    "featureSearchTitle": "Wyszukiwanie wieloźródłowe",
+    "featureSearchDesc": "Przeszukuj ponad 6 archiwów jednocześnie z filtrami orientacji, bezpiecznego szukania i licencji komercyjnych.",
+    "featureLibraryTitle": "Kolekcje i moodboardy",
+    "featureLibraryDesc": "Zapisuj inspiracje w ulubionych, twórz kolekcje i układaj obrazy na interaktywnym płótnie.",
+    "featureStudioTitle": "Studio autora",
+    "featureStudioDesc": "Publikuj własne zdjęcia z automatycznym usuwaniem EXIF, optymalizacją rozmiarów i profilem autora.",
+    "featureLicenseTitle": "Atrybucja jednym kliknięciem",
+    "featureLicenseDesc": "Każdy obraz zachowuje zweryfikowaną licencję (CC0, Public Domain, CC-BY) z kopiowaniem Text, Markdown i HTML.",
+    "featureToolsTitle": "Narzędzia w przeglądarce",
+    "featureToolsDesc": "Konwersja formatów, ekstrakcja palet kolorów i wyszukiwanie wizualne bezpośrednio w przeglądarce.",
+    "bottomTitle": "Zbuduj własną bibliotekę wizualną",
+    "bottomSubtitle": "Szukaj bez konta lub zarejestruj się, aby synchronizować kolekcje i publikować własne prace."
+  },
+  "common": {
+    "loading": "Ładowanie...",
+    "signIn": "Zaloguj się",
+    "signOut": "Wyloguj się",
+    "saveChanges": "Zapisz zmiany",
+    "saved": "Zapisano",
+    "failedToSave": "Nie udało się zapisać",
+    "delete": "Usuń",
+    "cancel": "Anuluj",
+    "create": "Utwórz",
+    "exportJson": "Eksportuj JSON",
+    "untitled": "Bez tytułu",
+    "discover": "Odkrywaj"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "signInPrompt": "Zaloguj się, aby zarządzać ustawieniami konta i aktywnymi sesjami.",
+    "profileTitle": "Profil i preferencje",
+    "displayName": "Wyświetlana nazwa",
+    "location": "Lokalizacja",
+    "website": "Strona internetowa",
+    "bio": "O mnie",
+    "safeSearchEnabled": "Bezpieczne wyszukiwanie włączone",
+    "saveHistoryEnabled": "Zapisuj historię wyszukiwania i przeglądania",
+    "activeSessions": "Aktywne sesje",
+    "browserSession": "Sesja przeglądarki",
+    "current": "(Bieżąca)",
+    "createdAt": "Utworzono {date}",
+    "revoke": "Unieważnij",
+    "privacyTitle": "Prywatność i dane",
+    "privacyDesc": "Eksportuj profil, ustawienia i polubienia jako JSON.",
+    "exportData": "Eksportuj dane"
+  },
+  "favorites": {
+    "title": "Ulubione",
+    "subtitle": "Osobista biblioteka wizualna ({count}) · Oddzielona od polubień",
+    "filterPlaceholder": "Filtruj ulubione...",
+    "guestNotice": "Masz {count} lokalnie zapisanych zakładek w przeglądarce gotowych do synchronizacji.",
+    "importToAccount": "Importuj na konto",
+    "importedNotice": "Zaimportowano kadrów na konto: {count}.",
+    "emptyTitle": "Brak zapisanych kadrów",
+    "emptyFilterTitle": "Brak ulubionych pasujących do filtra",
+    "emptySubtitle": "Dodawaj zdjęcia do zakładek z Odkrywania lub Wyszukiwania, aby budować bibliotekę.",
+    "clearLocal": "Wyczyść lokalną listę",
+    "addToCollection": "Dodaj do kolekcji"
+  },
+  "following": {
+    "title": "Obserwowani",
+    "subtitle": "Nowe prace autorów Framebase i zewnętrznych źródeł, które obserwujesz.",
+    "signInPrompt": "Zaloguj się, aby obserwować autorów i przeglądać spersonalizowany kanał.",
+    "empty": "Obserwuj autorów na kartach zdjęć lub profilach, aby wypełnić ten kanał."
+  },
+  "explore": {
+    "title": "Kategorie",
+    "topics": {
+      "architecture": "Architektura",
+      "nature": "Natura",
+      "nebula": "Mgławice",
+      "botany": "Botanika",
+      "portrait": "Portrety",
+      "sculpture": "Rzeźba",
+      "minimalism": "Minimalizm",
+      "ocean": "Ocean",
+      "typography": "Typografia",
+      "astronomy": "Astronomia"
+    }
+  },
+  "sources": {
+    "title": "Źródła obrazów",
+    "subtitle": "Aktualny status rejestru dostawców z Framebase API.",
+    "unavailable": "Rejestr dostawców jest niedostępny, gdy backend API nie odpowiada.",
+    "active": "Aktywny",
+    "approvalLocked": "Wymaga zgody",
+    "disabled": "Wyłączony",
+    "meta": "ID: {id} · Waga: {weight}"
+  },
+  "licenses": {
+    "title": "Licencje",
+    "cc0": "Przekazanie do domeny publicznej. Dozwolone użycie komercyjne i modyfikacje.",
+    "publicDomain": "Brak znanych ograniczeń praw autorskich. Zweryfikuj źródło obrazu.",
+    "ccBy": "Dozwolone użycie komercyjne i modyfikacje z podaniem autora.",
+    "ccBySa": "Wymagane podanie autora; utwory zależne muszą być na tej samej licencji.",
+    "ccByNc": "Wyłącznie użycie niekomercyjne z podaniem autora.",
+    "nasa": "Zwykle do celów edukacyjnych/niekomercyjnych; bez sugerowania poparcia NASA.",
+    "allRightsReserved": "Tylko podgląd w Framebase; dalsze użycie wymaga zgody.",
+    "publicDomainName": "Domena publiczna",
+    "nasaName": "Wytyczne NASA Media",
+    "allRightsReservedName": "Wszelkie prawa zastrzeżone"
+  },
+  "notifications": {
+    "title": "Powiadomienia",
+    "empty": "Brak powiadomień.",
+    "markRead": "Przeczytano"
+  },
+  "tools": {
+    "title": "Narzędzia projektanta",
+    "subtitle": "Konwersja, kompresja, palety kolorów, usuwanie tła i wyszukiwanie wizualne w przeglądarce."
   }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { AppShell } from "@/components/navigation/AppShell";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -15,6 +16,7 @@ interface NotificationItem {
 }
 
 export default function NotificationsPage() {
+  const t = useTranslations("notifications");
   const { user, apiFetch } = useAuth();
   const [items, setItems] = useState<NotificationItem[]>([]);
 
@@ -39,7 +41,7 @@ export default function NotificationsPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold">Notifications</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
         {items.length === 0 ? (
           <div
             className="rounded-3xl border p-8 text-center text-xs"
@@ -50,7 +52,7 @@ export default function NotificationsPage() {
             }}
           >
             <Bell className="mx-auto mb-2 h-6 w-6" />
-            No notifications yet.
+            {t("empty")}
           </div>
         ) : (
           items.map((n) => (
@@ -76,7 +78,7 @@ export default function NotificationsPage() {
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
                   <Check className="h-3 w-3" />
-                  <span>Read</span>
+                  <span>{t("markRead")}</span>
                 </button>
               )}
             </div>

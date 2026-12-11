@@ -132,5 +132,129 @@
     "verifyInvalid": "This verification link is invalid or has expired.",
     "verifyMissingToken": "Verification token is missing.",
     "backToSignIn": "Back to sign in"
+  },
+  "seo": {
+    "title": "Framebase — Open Photography & Visual Discovery Bank",
+    "description": "Search millions of open-license photographs and museum artworks from NASA, Wikimedia Commons, The Met, Openverse, and Cleveland Museum in one fast interface."
+  },
+  "landing": {
+    "badge": "100% Free · Open Photography & Museum Bank",
+    "heroTitle": "Find your next frame.",
+    "heroSubtitle": "Unified visual discovery across NASA, Wikimedia Commons, The Met, Openverse, Cleveland Museum, and native creators — with instant licensing, moodboards, and zero paywalls.",
+    "ctaExplore": "Start exploring",
+    "ctaRegister": "Create free account",
+    "ctaLearnMore": "About platform",
+    "sourcesTitle": "Connected open archives",
+    "featuresTitle": "Built for designers, researchers, and photographers",
+    "featureSearchTitle": "Multi-source Search",
+    "featureSearchDesc": "Query 6+ museum and open-stock archives simultaneously with orientation, safe-search, and commercial license filters.",
+    "featureLibraryTitle": "Collections & Moodboards",
+    "featureLibraryDesc": "Save favorites, organize visual boards, and arrange references on an interactive drag-and-drop canvas.",
+    "featureStudioTitle": "Native Photo Studio",
+    "featureStudioDesc": "Upload your own photography with automatic EXIF stripping, multi-size optimization, and author attribution.",
+    "featureLicenseTitle": "One-Click Attribution",
+    "featureLicenseDesc": "Every asset preserves its verified license (CC0, Public Domain, CC-BY) with Plain, Markdown, and HTML copy.",
+    "featureToolsTitle": "Browser Designer Tools",
+    "featureToolsDesc": "Convert formats, extract color palettes, and run client-side visual tools directly in your browser.",
+    "bottomTitle": "Ready to build your visual library?",
+    "bottomSubtitle": "Search without an account or sign up to sync collections and publish your own work."
+  },
+  "common": {
+    "loading": "Loading...",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "saveChanges": "Save changes",
+    "saved": "Saved",
+    "failedToSave": "Failed to save",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "create": "Create",
+    "exportJson": "Export JSON",
+    "untitled": "Untitled",
+    "discover": "Discover"
+  },
+  "settings": {
+    "title": "Settings",
+    "signInPrompt": "Sign in to manage account settings and active sessions.",
+    "profileTitle": "Profile & Preferences",
+    "displayName": "Display name",
+    "location": "Location",
+    "website": "Website",
+    "bio": "Bio",
+    "safeSearchEnabled": "Safe Search enabled",
+    "saveHistoryEnabled": "Save search & view history",
+    "activeSessions": "Active Sessions",
+    "browserSession": "Browser session",
+    "current": "(Current)",
+    "createdAt": "Created {date}",
+    "revoke": "Revoke",
+    "privacyTitle": "Privacy & Data",
+    "privacyDesc": "Export your account profile, settings, and likes as JSON.",
+    "exportData": "Export data"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "subtitle": "Personal visual library ({count}) · Separate from Likes",
+    "filterPlaceholder": "Filter favorites...",
+    "guestNotice": "You have {count} locally saved browser bookmarks ready to sync.",
+    "importToAccount": "Import to account",
+    "importedNotice": "Imported {count} saved frames to your account.",
+    "emptyTitle": "No saved frames yet",
+    "emptyFilterTitle": "No favorites match your filter",
+    "emptySubtitle": "Bookmark photos from Discover or Search to build your personal visual library.",
+    "clearLocal": "Clear local list",
+    "addToCollection": "Add to Collection"
+  },
+  "following": {
+    "title": "Following",
+    "subtitle": "Updates from native and external authors you follow.",
+    "signInPrompt": "Sign in to follow authors and view your personalized feed.",
+    "empty": "Follow authors from any photo card or profile to populate this feed."
+  },
+  "explore": {
+    "title": "Explore",
+    "topics": {
+      "architecture": "Architecture",
+      "nature": "Nature",
+      "nebula": "Nebula",
+      "botany": "Botany",
+      "portrait": "Portrait",
+      "sculpture": "Sculpture",
+      "minimalism": "Minimalism",
+      "ocean": "Ocean",
+      "typography": "Typography",
+      "astronomy": "Astronomy"
+    }
+  },
+  "sources": {
+    "title": "Image Sources",
+    "subtitle": "Live provider registry status from Framebase API.",
+    "unavailable": "Provider registry unavailable while backend API is offline.",
+    "active": "Active",
+    "approvalLocked": "Approval Locked",
+    "disabled": "Disabled",
+    "meta": "ID: {id} · Weight: {weight}"
+  },
+  "licenses": {
+    "title": "Licenses",
+    "cc0": "Public domain dedication. Commercial use and modifications permitted.",
+    "publicDomain": "Free of known copyright restrictions. Verify per-asset provenance.",
+    "ccBy": "Commercial use and modifications permitted with author attribution.",
+    "ccBySa": "Attribution required; adaptations must share the same license.",
+    "ccByNc": "Non-commercial use only with attribution.",
+    "nasa": "Generally non-commercial/educational; no implied NASA endorsement.",
+    "allRightsReserved": "Viewing only on Framebase; third-party reuse requires permission.",
+    "publicDomainName": "Public Domain",
+    "nasaName": "NASA Media Guidelines",
+    "allRightsReservedName": "All Rights Reserved"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "markRead": "Read"
+  },
+  "tools": {
+    "title": "Designer Tools",
+    "subtitle": "Browser-based Convert, Compress, Palette, Background Removal, and Visual Search."
   }
 }

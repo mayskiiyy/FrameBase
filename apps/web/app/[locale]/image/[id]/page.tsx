@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 import type { ImageAsset } from "@framebase/shared-types";
 
@@ -23,6 +24,9 @@ export default async function ImageDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
+  const tViewer = await getTranslations({ locale, namespace: "viewer" });
+  const tGallery = await getTranslations({ locale, namespace: "gallery" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
   const decodedId = decodeURIComponent(id);
   const asset = await loadAsset(decodedId);
 
@@ -30,7 +34,7 @@ export default async function ImageDetailPage({
     notFound();
   }
 
-  const title = asset.title || asset.altText || "Untitled";
+  const title = asset.title || asset.altText || tGallery("untitled");
   const author = asset.authorName || asset.originalSource;
 
   return (
@@ -60,10 +64,10 @@ export default async function ImageDetailPage({
             </p>
           </div>
           <p className="text-xs leading-relaxed" style={{ color: "var(--fb-text-secondary)" }}>
-            {asset.description || "Original source did not provide a description."}
+            {asset.description || tViewer("noDescription")}
           </p>
           <div className="rounded-2xl p-3 text-xs" style={{ backgroundColor: "var(--fb-surface-container)" }}>
-            <div className="font-semibold">License</div>
+            <div className="font-semibold">{tViewer("license")}</div>
             <div className="mt-1">{asset.license.name}</div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -71,29 +75,29 @@ export default async function ImageDetailPage({
               href={asset.originalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl px-4 py-2 text-xs font-medium"
+              className="rounded-xl px-4 py-2 text-xs font-medium transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: "var(--fb-primary)",
                 color: "var(--fb-on-primary)"
               }}
             >
-              Download
+              {tViewer("download")}
             </a>
             <a
               href={asset.sourcePageUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl border px-4 py-2 text-xs font-medium"
+              className="rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
               style={{ borderColor: "var(--fb-elevated-surface)" }}
             >
-              Source
+              {tGallery("source")}
             </a>
             <Link
               href={`/${locale}`}
-              className="rounded-xl border px-4 py-2 text-xs font-medium"
+              className="rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
               style={{ borderColor: "var(--fb-elevated-surface)" }}
             >
-              Discover
+              {tCommon("discover")}
             </Link>
           </div>
         </aside>

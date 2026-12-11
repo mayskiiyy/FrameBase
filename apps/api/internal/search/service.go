@@ -201,7 +201,7 @@ func (s *Service) executeSearch(ctx context.Context, req providers.SearchRequest
 		UnsupportedFilters: []string{},
 	}
 
-	if cacheKey != "" && len(merged) > 0 {
+	if cacheKey != "" && len(merged) > 0 && !partial {
 		s.setL1(cacheKey, resp)
 		if s.valkey != nil {
 			if encoded, err := json.Marshal(resp); err == nil {

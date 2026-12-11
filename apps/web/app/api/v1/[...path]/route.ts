@@ -18,6 +18,10 @@ async function proxy(
   if (csrf) forwardHeaders.set("x-csrf-token", csrf);
   const contentType = request.headers.get("content-type");
   if (contentType) forwardHeaders.set("content-type", contentType);
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) forwardHeaders.set("x-forwarded-for", forwardedFor);
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) forwardHeaders.set("x-real-ip", realIp);
 
   let body: ArrayBuffer | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -40,6 +44,14 @@ async function proxy(
     const cacheCtrl = upstream.headers.get("Cache-Control");
     if (cacheCtrl) {
       responseHeaders.set("Cache-Control", cacheCtrl);
+    }
+    const contentDisp = upstream.headers.get("Content-Disposition");
+    if (contentDisp) {
+      responseHeaders.set("Content-Disposition", contentDisp);
+    }
+    const etag = upstream.headers.get("ETag");
+    if (etag) {
+      responseHeaders.set("ETag", etag);
     }
 
     const setCookies =

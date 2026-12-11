@@ -1,64 +1,64 @@
+import { useId } from "react";
+
 interface FramebaseLogoProps {
   size?: number;
   className?: string;
 }
 
 export function FramebaseLogo({ size = 36, className = "" }: FramebaseLogoProps) {
+  const gradId = useId();
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 transition-transform duration-200 ${className}`}
     >
+      <defs>
+        <linearGradient id={gradId} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF9747" />
+          <stop offset="55%" stopColor="#E06214" />
+          <stop offset="100%" stopColor="#A94400" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="36" height="36" rx="11" fill={`url(#${gradId})`} />
       <rect
-        width="36"
-        height="36"
-        rx="10"
-        fill="var(--fb-primary)"
+        x="2.5"
+        y="2.5"
+        width="35"
+        height="35"
+        rx="10.5"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="1"
       />
       <path
-        d="M9 13.5V10.5C9 9.67157 9.67157 9 10.5 9H13.5"
-        stroke="var(--fb-on-primary)"
-        strokeWidth="2.2"
+        d="M11.5 23.5V14C11.5 12.6193 12.6193 11.5 14 11.5H23.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.8"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
-        d="M22.5 9H25.5C26.3284 9 27 9.67157 27 10.5V13.5"
-        stroke="var(--fb-on-primary)"
-        strokeWidth="2.2"
+        d="M28.5 16.5V26C28.5 27.3807 27.3807 28.5 26 28.5H16.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.8"
         strokeLinecap="round"
-      />
-      <path
-        d="M27 22.5V25.5C27 26.3284 26.3284 27 25.5 27H22.5"
-        stroke="var(--fb-on-primary)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M13.5 27H10.5C9.67157 27 9 26.3284 9 25.5V22.5"
-        stroke="var(--fb-on-primary)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeOpacity="0.92"
       />
       <rect
-        x="13"
-        y="13"
-        width="10"
-        height="10"
-        rx="2.5"
-        stroke="var(--fb-on-primary)"
-        strokeWidth="2"
+        x="16.25"
+        y="16.25"
+        width="7.5"
+        height="7.5"
+        rx="2.25"
+        fill="#FFFFFF"
       />
-      <circle
-        cx="18"
-        cy="18"
-        r="2.2"
-        fill="var(--fb-on-primary)"
-      />
+      <circle cx="27.25" cy="12.75" r="2" fill="#FFFFFF" fillOpacity="0.9" />
     </svg>
   );
 }
