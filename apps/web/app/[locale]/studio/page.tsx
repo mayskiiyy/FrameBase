@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { EyeOff, Send, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/navigation/AppShell";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -26,6 +26,8 @@ interface StorageInfo {
 
 export default function StudioPage() {
   const locale = useLocale();
+  const t = useTranslations("studio");
+  const tCommon = useTranslations("common");
   const { user, loading, apiFetch } = useAuth();
   const [photos, setPhotos] = useState<MyPhoto[]>([]);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
@@ -68,22 +70,29 @@ export default function StudioPage() {
   const usedMB = storage ? (storage.userBytesUsed / (1024 * 1024)).toFixed(2) : "0.00";
   const maxMB = storage ? Math.round(storage.userQuotaBytes / (1024 * 1024)) : 250;
 
+  function statusLabel(status: string) {
+    if (status === "draft" || status === "pending" || status === "published" || status === "rejected" || status === "hidden") {
+      return t(`statuses.${status}`);
+    }
+    return status;
+  }
+
   return (
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold">Author Studio</h1>
+            <h1 className="text-2xl font-semibold">{t("title")}</h1>
             <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-              Manage drafts, moderation status, and storage quota ({usedMB} MB / {maxMB} MB).
+              {t("subtitle", { usedMB, maxMB })}
             </p>
           </div>
           <Link
             href={`/${locale}/upload`}
-            className="rounded-xl px-4 py-2 text-xs font-medium"
+            className="rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
             style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
           >
-            Upload Photo
+            {t("uploadPhoto")}
           </Link>
         </div>
 
@@ -97,10 +106,10 @@ export default function StudioPage() {
           >
             <Link
               href={`/${locale}/login`}
-              className="rounded-xl px-4 py-2 text-xs font-medium"
+              className="rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:opacity-90"
               style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
             >
-              Sign in to access Studio
+              {t("signInToAccess")}
             </Link>
           </div>
         ) : photos.length === 0 ? (
@@ -112,7 +121,7 @@ export default function StudioPage() {
               color: "var(--fb-text-secondary)"
             }}
           >
-            You have not uploaded any photographs yet.
+            {t("empty")}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,14 +149,14 @@ export default function StudioPage() {
                         color: "var(--fb-on-primary-container)"
                       }}
                     >
-                      {photo.publicationStatus}
+                      {statusLabel(photo.publicationStatus)}
                     </span>
                   </div>
                   <p style={{ color: "var(--fb-text-secondary)" }}>
                     {photo.width} × {photo.height} · {photo.licenseCode}
                   </p>
                   {photo.rejectionReason && photo.publicationStatus === "rejected" && (
-                    <p style={{ color: "var(--fb-error)" }}>Reason: {photo.rejectionReason}</p>
+                    <p style={{ color: "var(--fb-error)" }}>{t("reason", { reason: photo.rejectionReason })}</p>
                   )}
                   <div className="flex flex-wrap gap-2 pt-1">
                     {(photo.publicationStatus === "draft" ||
@@ -156,32 +165,32 @@ export default function StudioPage() {
                       <button
                         type="button"
                         onClick={() => void submitPhoto(photo.id)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium transition-opacity hover:opacity-90"
                         style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
                       >
                         <Send className="h-3 w-3" />
-                        <span>Submit</span>
+                        <span>{t("submit")}</span>
                       </button>
                     )}
                     {photo.publicationStatus === "published" && (
                       <button
                         type="button"
                         onClick={() => void hidePhoto(photo.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5"
+                        className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 transition-colors hover:bg-[var(--fb-surface-container)]"
                         style={{ borderColor: "var(--fb-elevated-surface)" }}
                       >
                         <EyeOff className="h-3 w-3" />
-                        <span>Hide</span>
+                        <span>{t("hide")}</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => void deletePhoto(photo.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5"
+                      className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 transition-colors hover:bg-[var(--fb-surface-container)]"
                       style={{ borderColor: "var(--fb-elevated-surface)", color: "var(--fb-error)" }}
                     >
                       <Trash2 className="h-3 w-3" />
-                      <span>Delete</span>
+                      <span>{tCommon("delete")}</span>
                     </button>
                   </div>
                 </div>

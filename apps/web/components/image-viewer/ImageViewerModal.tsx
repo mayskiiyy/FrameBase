@@ -53,6 +53,7 @@ export function ImageViewerModal({
   onRecordDownload
 }: ImageViewerModalProps) {
   const t = useTranslations("viewer");
+  const tGallery = useTranslations("gallery");
   const locale = useLocale();
   const { apiFetch } = useAuth();
   const [zoomed, setZoomed] = useState(false);
@@ -96,7 +97,7 @@ export function ImageViewerModal({
 
   if (!asset) return null;
 
-  const title = asset.title || asset.altText || "Untitled";
+  const title = asset.title || asset.altText || tGallery("untitled");
   const author = asset.authorName || asset.originalSource;
   const authorHref =
     asset.provider === "native" && asset.authorId
@@ -161,7 +162,7 @@ export function ImageViewerModal({
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              aria-label="Zoom"
+              aria-label={t("zoom")}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white"
             >
               {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
@@ -263,7 +264,7 @@ export function ImageViewerModal({
                 }}
               >
                 <FolderPlus className="h-3.5 w-3.5" />
-                <span>Collect</span>
+                <span>{t("collect")}</span>
               </button>
             )}
 
@@ -296,12 +297,12 @@ export function ImageViewerModal({
             <button
               type="button"
               onClick={() => setShowQR((v) => !v)}
-              aria-label="QR"
+              aria-label={t("qr")}
               className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium"
               style={{ borderColor: "var(--fb-elevated-surface)" }}
             >
               <QrCode className="h-3.5 w-3.5" />
-              <span>QR</span>
+              <span>{t("qr")}</span>
             </button>
 
             <button
@@ -314,12 +315,12 @@ export function ImageViewerModal({
                 });
                 setReported(true);
               }}
-              aria-label="Report"
+              aria-label={t("report")}
               className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium disabled:opacity-60"
               style={{ borderColor: "var(--fb-elevated-surface)" }}
             >
               <Flag className="h-3.5 w-3.5" />
-              <span>{reported ? "Reported" : "Report"}</span>
+              <span>{reported ? t("reported") : t("report")}</span>
             </button>
           </div>
 
@@ -327,7 +328,7 @@ export function ImageViewerModal({
             <div className="mt-4 flex items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: "var(--fb-surface-container)" }}>
               <QRCodeBadge value={shareUrl} />
               <div className="space-y-2 text-xs">
-                <p className="font-medium">Share frame</p>
+                <p className="font-medium">{t("shareFrame")}</p>
                 <button
                   type="button"
                   onClick={() => copyAttr("link")}
@@ -335,7 +336,7 @@ export function ImageViewerModal({
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
                   {copiedType === "link" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  <span>{copiedType === "link" ? t("copied") : "Copy link"}</span>
+                  <span>{copiedType === "link" ? t("copied") : t("copyLink")}</span>
                 </button>
               </div>
             </div>
@@ -376,7 +377,7 @@ export function ImageViewerModal({
               <dl className="mt-2 grid grid-cols-2 gap-y-1.5">
                 {asset.width && asset.height && (
                   <>
-                    <dt style={{ color: "var(--fb-text-secondary)" }}>Dimensions</dt>
+                    <dt style={{ color: "var(--fb-text-secondary)" }}>{t("dimensions")}</dt>
                     <dd className="text-right font-medium">
                       {asset.width} × {asset.height}
                     </dd>
@@ -384,24 +385,24 @@ export function ImageViewerModal({
                 )}
                 {asset.format && (
                   <>
-                    <dt style={{ color: "var(--fb-text-secondary)" }}>Format</dt>
+                    <dt style={{ color: "var(--fb-text-secondary)" }}>{t("format")}</dt>
                     <dd className="text-right font-medium uppercase">{asset.format}</dd>
                   </>
                 )}
                 {asset.publishedAt && (
                   <>
-                    <dt style={{ color: "var(--fb-text-secondary)" }}>Date</dt>
+                    <dt style={{ color: "var(--fb-text-secondary)" }}>{t("date")}</dt>
                     <dd className="text-right font-medium">{asset.publishedAt.slice(0, 10)}</dd>
                   </>
                 )}
-                <dt style={{ color: "var(--fb-text-secondary)" }}>Provider</dt>
+                <dt style={{ color: "var(--fb-text-secondary)" }}>{t("provider")}</dt>
                 <dd className="text-right font-medium">{asset.provider}</dd>
               </dl>
             </section>
 
             {similar.length > 0 && (
               <section>
-                <h3 className="mb-2 font-semibold">Similar</h3>
+                <h3 className="mb-2 font-semibold">{t("similar")}</h3>
                 <div className="grid grid-cols-3 gap-2">
                   {similar.map((sim) => (
                     <Link
@@ -413,7 +414,7 @@ export function ImageViewerModal({
                     >
                       <img
                         src={sim.thumbnailUrl}
-                        alt={sim.title || "Similar image"}
+                        alt={sim.title || t("similarAlt")}
                         className="h-full w-full object-cover"
                         loading="lazy"
                       />

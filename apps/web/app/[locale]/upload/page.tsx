@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, UploadCloud, X } from "lucide-react";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -23,16 +23,18 @@ interface UploadedDraft {
   rightsConfirmed: boolean;
 }
 
-const LICENSE_OPTIONS = [
-  { code: "cc-by", label: "CC BY 4.0 — Commercial & edits allowed with attribution (irrevocable)" },
-  { code: "cc0", label: "CC0 1.0 — Public domain dedication (irrevocable)" },
-  { code: "cc-by-sa", label: "CC BY-SA 4.0 — ShareAlike required (irrevocable)" },
-  { code: "cc-by-nc", label: "CC BY-NC 4.0 — Non-commercial use only (irrevocable)" },
-  { code: "all-rights-reserved", label: "All Rights Reserved — View only on Framebase" }
-];
+const LICENSE_CODES = [
+  { code: "cc-by", key: "ccBy" },
+  { code: "cc0", key: "cc0" },
+  { code: "cc-by-sa", key: "ccBySa" },
+  { code: "cc-by-nc", key: "ccByNc" },
+  { code: "all-rights-reserved", key: "allRightsReserved" }
+] as const;
 
 export default function UploadPage() {
   const locale = useLocale();
+  const t = useTranslations("upload");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const { user, loading, apiFetch } = useAuth();
   const [items, setItems] = useState<UploadedDraft[]>([]);
@@ -62,7 +64,7 @@ export default function UploadPage() {
           error?: { message?: string };
         };
         if (!res.ok || !data.uploadId) {
-          setError(data.error?.message || `Failed to upload ${file.name}`);
+          setError(data.error?.message || t("uploadFailed", { name: file.name }));
           continue;
         }
         const preview =
@@ -116,7 +118,7 @@ export default function UploadPage() {
       });
       const data = (await res.json()) as { error?: { message?: string } };
       if (!res.ok) {
-        setError(data.error?.message || "Failed to publish photo");
+        setError(data.error?.message || t("publishFailed"));
         return;
       }
       setItems((prev) => prev.filter((x) => x.uploadId !== item.uploadId));
@@ -135,9 +137,9 @@ export default function UploadPage() {
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold">Upload Photo</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="mt-1 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            JPEG, PNG, or WebP up to 20 MB and 40 MP. EXIF & GPS metadata are automatically stripped during safe re-encoding.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -149,13 +151,13 @@ export default function UploadPage() {
               borderColor: "var(--fb-elevated-surface)"
             }}
           >
-            <p className="text-sm font-medium">Sign in to upload and publish your photographs.</p>
+            <p className="text-sm font-medium">{t("signInPrompt")}</p>
             <Link
               href={`/${locale}/login`}
               className="mt-3 inline-block rounded-xl px-4 py-2 text-xs font-medium"
               style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
             >
-              Sign in
+              {tCommon("signIn")}
             </Link>
           </div>
         ) : (
@@ -166,7 +168,7 @@ export default function UploadPage() {
                 e.preventDefault();
                 void handleFiles(e.dataTransfer.files);
               }}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed p-10 text-center transition-colors"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed p-10 text-center transition-colors hover:border-[var(--fb-primary)]"
               style={{
                 backgroundColor: "var(--fb-surface-container)",
                 borderColor: "var(--fb-outline)"
@@ -174,7 +176,7 @@ export default function UploadPage() {
             >
               <UploadCloud className="mb-3 h-9 w-9" style={{ color: "var(--fb-primary)" }} />
               <span className="text-sm font-medium">
-                {uploading ? "Processing & stripping EXIF..." : "Drop photos here or click to select (up to 10)"}
+                {uploading ? t("processing") : t("dropzone")}
               </span>
               <input
                 type="file"
@@ -226,13 +228,13 @@ export default function UploadPage() {
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: "var(--fb-primary)" }}>
                         <CheckCircle2 className="h-4 w-4" />
-                        Ready for details
+                        {t("readyForDetails")}
                       </span>
                       <button
                         type="button"
                         onClick={() => void discardUpload(item.uploadId)}
-                        className="rounded-lg p-1"
-                        aria-label="Discard"
+                        className="rounded-lg p-1 transition-colors hover:bg-[var(--fb-surface-container)]"
+                        aria-label={t("discard")}
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -240,7 +242,7 @@ export default function UploadPage() {
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-medium">Title *</label>
+                        <label className="mb-1 block text-xs font-medium">{t("titleLabel")}</label>
                         <input
                           type="text"
                           maxLength={120}
@@ -250,15 +252,11 @@ export default function UploadPage() {
                               prev.map((x) => (x.uploadId === item.uploadId ? { ...x, title: e.target.value } : x))
                             )
                           }
-                          className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                          style={{
-                            backgroundColor: "var(--fb-surface-container)",
-                            borderColor: "var(--fb-elevated-surface)"
-                          }}
+                          className="fb-input text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium">Alt text *</label>
+                        <label className="mb-1 block text-xs font-medium">{t("altLabel")}</label>
                         <input
                           type="text"
                           maxLength={240}
@@ -268,17 +266,13 @@ export default function UploadPage() {
                               prev.map((x) => (x.uploadId === item.uploadId ? { ...x, altText: e.target.value } : x))
                             )
                           }
-                          className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                          style={{
-                            backgroundColor: "var(--fb-surface-container)",
-                            borderColor: "var(--fb-elevated-surface)"
-                          }}
+                          className="fb-input text-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-medium">Description</label>
+                      <label className="mb-1 block text-xs font-medium">{t("descriptionLabel")}</label>
                       <textarea
                         rows={2}
                         maxLength={3000}
@@ -290,17 +284,13 @@ export default function UploadPage() {
                             )
                           )
                         }
-                        className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                        style={{
-                          backgroundColor: "var(--fb-surface-container)",
-                          borderColor: "var(--fb-elevated-surface)"
-                        }}
+                        className="fb-input text-xs"
                       />
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-medium">Tags (comma separated)</label>
+                        <label className="mb-1 block text-xs font-medium">{t("tagsLabel")}</label>
                         <input
                           type="text"
                           value={item.tags}
@@ -309,16 +299,12 @@ export default function UploadPage() {
                               prev.map((x) => (x.uploadId === item.uploadId ? { ...x, tags: e.target.value } : x))
                             )
                           }
-                          placeholder="sunset, architecture, street"
-                          className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                          style={{
-                            backgroundColor: "var(--fb-surface-container)",
-                            borderColor: "var(--fb-elevated-surface)"
-                          }}
+                          placeholder={t("tagsPlaceholder")}
+                          className="fb-input text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium">License *</label>
+                        <label className="mb-1 block text-xs font-medium">{t("licenseLabel")}</label>
                         <select
                           value={item.licenseCode}
                           onChange={(e) =>
@@ -328,22 +314,18 @@ export default function UploadPage() {
                               )
                             )
                           }
-                          className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
-                          style={{
-                            backgroundColor: "var(--fb-surface-container)",
-                            borderColor: "var(--fb-elevated-surface)"
-                          }}
+                          className="fb-input text-xs"
                         >
-                          {LICENSE_OPTIONS.map((l) => (
+                          {LICENSE_CODES.map((l) => (
                             <option key={l.code} value={l.code}>
-                              {l.label}
+                              {t(`licenses.${l.key}`)}
                             </option>
                           ))}
                         </select>
                       </div>
                     </div>
 
-                    <label className="flex items-start gap-2 text-xs">
+                    <label className="flex cursor-pointer items-start gap-2 text-xs">
                       <input
                         type="checkbox"
                         checked={item.rightsConfirmed}
@@ -355,9 +337,7 @@ export default function UploadPage() {
                           )
                         }
                       />
-                      <span>
-                        I confirm I own the rights to this photograph and grant Framebase permission to store, process, and display it under the chosen license.
-                      </span>
+                      <span>{t("rightsConfirm")}</span>
                     </label>
 
                     <div className="flex flex-wrap gap-2">
@@ -365,19 +345,19 @@ export default function UploadPage() {
                         type="button"
                         disabled={submittingId === item.uploadId}
                         onClick={() => void saveOrSubmit(item, false)}
-                        className="rounded-xl border px-4 py-2 text-xs font-medium"
+                        className="rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                         style={{ borderColor: "var(--fb-elevated-surface)" }}
                       >
-                        Save Draft
+                        {t("saveDraft")}
                       </button>
                       <button
                         type="button"
                         disabled={submittingId === item.uploadId}
                         onClick={() => void saveOrSubmit(item, true)}
-                        className="rounded-xl px-4 py-2 text-xs font-medium"
+                        className="rounded-xl px-4 py-2 text-xs font-medium transition-opacity hover:opacity-90"
                         style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
                       >
-                        Submit for Moderation
+                        {t("submitModeration")}
                       </button>
                     </div>
                   </div>

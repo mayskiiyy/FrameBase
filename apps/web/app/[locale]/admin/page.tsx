@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle, XCircle } from "lucide-react";
 import { AppShell } from "@/components/navigation/AppShell";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -17,6 +18,7 @@ interface QueueItem {
 }
 
 export default function AdminModerationPage() {
+  const t = useTranslations("admin");
   const { user, apiFetch } = useAuth();
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
@@ -45,7 +47,7 @@ export default function AdminModerationPage() {
   async function reject(id: string) {
     const res = await apiFetch(`/api/v1/admin/moderation/${encodeURIComponent(id)}/reject`, {
       method: "POST",
-      body: JSON.stringify({ reason: rejectReasons[id] || "Does not meet guidelines" })
+      body: JSON.stringify({ reason: rejectReasons[id] || t("defaultRejectReason") })
     });
     if (res.ok) await loadQueue();
   }
@@ -55,7 +57,7 @@ export default function AdminModerationPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Moderation Queue</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
         {!authorized ? (
           <div
             className="rounded-3xl border p-8 text-sm"
@@ -64,7 +66,7 @@ export default function AdminModerationPage() {
               borderColor: "var(--fb-elevated-surface)"
             }}
           >
-            Moderator or Admin role required.
+            {t("roleRequired")}
           </div>
         ) : queue.length === 0 ? (
           <div
@@ -75,7 +77,7 @@ export default function AdminModerationPage() {
               color: "var(--fb-text-secondary)"
             }}
           >
-            Moderation queue is empty.
+            {t("emptyQueue")}
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -102,7 +104,7 @@ export default function AdminModerationPage() {
                   </div>
                   <input
                     type="text"
-                    placeholder="Rejection reason (if rejecting)"
+                    placeholder={t("rejectPlaceholder")}
                     value={rejectReasons[item.id] || ""}
                     onChange={(e) =>
                       setRejectReasons((prev) => ({ ...prev, [item.id]: e.target.value }))
@@ -121,16 +123,16 @@ export default function AdminModerationPage() {
                       style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
                     >
                       <CheckCircle className="h-4 w-4" />
-                      <span>Approve</span>
+                      <span>{t("approve")}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void reject(item.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                       style={{ borderColor: "var(--fb-elevated-surface)", color: "var(--fb-error)" }}
                     >
                       <XCircle className="h-4 w-4" />
-                      <span>Reject</span>
+                      <span>{t("reject")}</span>
                     </button>
                   </div>
                 </div>

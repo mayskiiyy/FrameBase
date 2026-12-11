@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FolderHeart, Globe, LayoutGrid, Lock, Plus, Eye } from "lucide-react";
 import type { CollectionKind, CollectionSummary, CollectionVisibility } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -10,6 +10,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function CollectionsPage() {
   const locale = useLocale();
+  const t = useTranslations("collections");
+  const tCommon = useTranslations("common");
   const { user, loading: authLoading, apiFetch } = useAuth();
   const [tab, setTab] = useState<"mine" | "public">("mine");
   const [kindFilter, setKindFilter] = useState<"all" | CollectionKind>("all");
@@ -81,13 +83,23 @@ export default function CollectionsPage() {
     return source.filter((c) => c.kind === kindFilter);
   }, [tab, kindFilter, myCollections, publicCollections]);
 
+  function kindLabel(k: CollectionKind) {
+    return k === "moodboard" ? t("shortMoodboard") : t("shortCollection");
+  }
+
+  function visibilityLabel(v: CollectionVisibility) {
+    if (v === "private") return t("visPrivate");
+    if (v === "unlisted") return t("visUnlistedShort");
+    return t("visPublic");
+  }
+
   return (
     <AppShell>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Collections & Moodboards</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Curate private references, shareable galleries, and spatial moodboards.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -95,11 +107,11 @@ export default function CollectionsPage() {
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
             style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
           >
             <Plus className="h-4 w-4" />
-            <span>New Board</span>
+            <span>{t("newBoard")}</span>
           </button>
         )}
       </div>
@@ -113,14 +125,14 @@ export default function CollectionsPage() {
             borderColor: "var(--fb-elevated-surface)"
           }}
         >
-          <h2 className="text-base font-semibold">Create Collection or Moodboard</h2>
+          <h2 className="text-base font-semibold">{t("createTitle")}</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Board title"
+              placeholder={t("boardTitlePlaceholder")}
               className="rounded-xl border px-3 py-2 text-sm outline-none sm:col-span-1"
               style={{
                 backgroundColor: "var(--fb-surface-container)",
@@ -136,8 +148,8 @@ export default function CollectionsPage() {
                 borderColor: "var(--fb-elevated-surface)"
               }}
             >
-              <option value="collection">Structured Collection</option>
-              <option value="moodboard">Interactive Moodboard</option>
+              <option value="collection">{t("kindCollection")}</option>
+              <option value="moodboard">{t("kindMoodboard")}</option>
             </select>
             <select
               value={visibility}
@@ -148,16 +160,16 @@ export default function CollectionsPage() {
                 borderColor: "var(--fb-elevated-surface)"
               }}
             >
-              <option value="private">Private</option>
-              <option value="unlisted">Unlisted (Share by link)</option>
-              <option value="public">Public</option>
+              <option value="private">{t("visPrivate")}</option>
+              <option value="unlisted">{t("visUnlisted")}</option>
+              <option value="public">{t("visPublic")}</option>
             </select>
           </div>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Optional description or creative brief..."
+            placeholder={t("descPlaceholder")}
             className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
             style={{
               backgroundColor: "var(--fb-surface-container)",
@@ -171,15 +183,15 @@ export default function CollectionsPage() {
               className="rounded-xl px-4 py-2 text-xs font-medium disabled:opacity-50"
               style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
             >
-              Create
+              {tCommon("create")}
             </button>
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-xl border px-4 py-2 text-xs font-medium"
+              className="rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
               style={{ borderColor: "var(--fb-elevated-surface)" }}
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </div>
         </form>
@@ -191,44 +203,50 @@ export default function CollectionsPage() {
             <button
               type="button"
               onClick={() => setTab("mine")}
-              className="rounded-full px-4 py-1.5 text-xs font-medium"
+              className="rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
               style={{
                 backgroundColor: tab === "mine" ? "var(--fb-primary)" : "var(--fb-surface-container)",
                 color: tab === "mine" ? "var(--fb-on-primary)" : "var(--fb-text-primary)"
               }}
             >
-              My Library ({myCollections.length})
+              {t("myLibrary", { count: myCollections.length })}
             </button>
           )}
           <button
             type="button"
             onClick={() => setTab("public")}
-            className="rounded-full px-4 py-1.5 text-xs font-medium"
+            className="rounded-full px-4 py-1.5 text-xs font-medium transition-colors"
             style={{
               backgroundColor: tab === "public" ? "var(--fb-primary)" : "var(--fb-surface-container)",
               color: tab === "public" ? "var(--fb-on-primary)" : "var(--fb-text-primary)"
             }}
           >
-            Public Curated ({publicCollections.length})
+            {t("publicCurated", { count: publicCollections.length })}
           </button>
         </div>
 
         <div className="flex gap-1.5">
-          {(["all", "collection", "moodboard"] as const).map((k) => (
+          {(
+            [
+              { id: "all", label: t("filterAll") },
+              { id: "collection", label: t("filterCollection") },
+              { id: "moodboard", label: t("filterMoodboard") }
+            ] as const
+          ).map(({ id, label }) => (
             <button
-              key={k}
+              key={id}
               type="button"
-              onClick={() => setKindFilter(k)}
-              className="rounded-xl border px-3 py-1 text-xs capitalize"
+              onClick={() => setKindFilter(id)}
+              className="rounded-xl border px-3 py-1 text-xs transition-colors hover:bg-[var(--fb-surface-container)]"
               style={{
                 backgroundColor:
-                  kindFilter === k ? "var(--fb-primary-container)" : "var(--fb-surface)",
+                  kindFilter === id ? "var(--fb-primary-container)" : "var(--fb-surface)",
                 borderColor: "var(--fb-elevated-surface)",
                 color:
-                  kindFilter === k ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
+                  kindFilter === id ? "var(--fb-on-primary-container)" : "var(--fb-text-secondary)"
               }}
             >
-              {k}
+              {label}
             </button>
           ))}
         </div>
@@ -247,7 +265,7 @@ export default function CollectionsPage() {
             className="rounded-xl px-4 py-2 font-medium"
             style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
           >
-            Sign in to create collections & moodboards
+            {t("signInPrompt")}
           </Link>
         </div>
       )}
@@ -271,9 +289,9 @@ export default function CollectionsPage() {
           }}
         >
           <FolderHeart className="mx-auto mb-3 h-7 w-7" style={{ color: "var(--fb-primary)" }} />
-          <p className="text-sm font-medium">No collections or moodboards here yet</p>
+          <p className="text-sm font-medium">{t("emptyTitle")}</p>
           <p className="mt-1 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Create a board or add frames directly from the Image Viewer.
+            {t("emptySubtitle")}
           </p>
         </div>
       ) : (
@@ -335,7 +353,7 @@ export default function CollectionsPage() {
                     ) : (
                       <FolderHeart className="h-3 w-3" />
                     )}
-                    <span>{col.kind}</span>
+                    <span>{kindLabel(col.kind)}</span>
                   </span>
                 </div>
 
@@ -350,9 +368,9 @@ export default function CollectionsPage() {
                   style={{ color: "var(--fb-text-secondary)" }}
                 >
                   <span>
-                    @{col.ownerUsername} · {col.itemCount} items
+                    @{col.ownerUsername} · {t("itemsCount", { count: col.itemCount })}
                   </span>
-                  <span className="inline-flex items-center gap-1 capitalize">
+                  <span className="inline-flex items-center gap-1">
                     {col.visibility === "private" ? (
                       <Lock className="h-3 w-3" />
                     ) : col.visibility === "public" ? (
@@ -360,7 +378,7 @@ export default function CollectionsPage() {
                     ) : (
                       <Eye className="h-3 w-3" />
                     )}
-                    <span>{col.visibility}</span>
+                    <span>{visibilityLabel(col.visibility)}</span>
                   </span>
                 </div>
               </div>

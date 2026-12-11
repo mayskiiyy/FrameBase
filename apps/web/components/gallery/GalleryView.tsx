@@ -1,7 +1,27 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { PhotoCard } from "./PhotoCard";
+
+function useMasonryColumns() {
+  const [cols, setCols] = useState(4);
+
+  useEffect(() => {
+    function update() {
+      const w = window.innerWidth;
+      if (w >= 1440) setCols(5);
+      else if (w >= 1024) setCols(4);
+      else if (w >= 640) setCols(3);
+      else setCols(2);
+    }
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return cols;
+}
 
 interface GalleryViewProps {
   items: ImageAsset[];
@@ -24,22 +44,41 @@ export function GalleryView({
   onToggleSave,
   onDownload
 }: GalleryViewProps) {
+  const masonryCols = useMasonryColumns();
+
+  const columnBuckets = useMemo(() => {
+    const buckets: Array<Array<{ asset: ImageAsset; idx: number }>> = Array.from(
+      { length: masonryCols },
+      () => []
+    );
+    items.forEach((asset, idx) => {
+      buckets[idx % masonryCols]?.push({ asset, idx });
+    });
+    return buckets;
+  }, [items, masonryCols]);
+
   if (mode === "masonry") {
     return (
-      <div className="fb-masonry">
-        {items.map((asset, idx) => (
-          <div key={asset.id} className="fb-masonry-item">
-            <PhotoCard
-              asset={asset}
-              mode={mode}
-              priority={idx < 12}
-              liked={likedIds.has(asset.id)}
-              saved={savedIds.has(asset.id)}
-              onOpen={onOpen}
-              onToggleLike={onToggleLike}
-              onToggleSave={onToggleSave}
-              onDownload={onDownload}
-            />
+      <div
+        className="grid items-start gap-3 sm:gap-4"
+        style={{ gridTemplateColumns: `repeat(${masonryCols}, minmax(0, 1fr))` }}
+      >
+        {columnBuckets.map((col, colIdx) => (
+          <div key={colIdx} className="flex min-w-0 flex-col gap-3 sm:gap-4">
+            {col.map(({ asset, idx }) => (
+              <PhotoCard
+                key={asset.id}
+                asset={asset}
+                mode={mode}
+                priority={idx < 12}
+                liked={likedIds.has(asset.id)}
+                saved={savedIds.has(asset.id)}
+                onOpen={onOpen}
+                onToggleLike={onToggleLike}
+                onToggleSave={onToggleSave}
+                onDownload={onDownload}
+              />
+            ))}
           </div>
         ))}
       </div>

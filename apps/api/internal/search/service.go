@@ -51,8 +51,8 @@ func NewService(registry *providers.Registry, valkey *platform.ValkeyStore) *Ser
 }
 
 func (s *Service) Search(ctx context.Context, req providers.SearchRequest, requestID string) (Response, error) {
-	if req.Limit <= 0 || req.Limit > 30 {
-		req.Limit = 24
+	if req.Limit <= 0 || req.Limit > 60 {
+		req.Limit = 48
 	}
 	ver := "0"
 	if s.valkey != nil {
@@ -205,7 +205,7 @@ func (s *Service) executeSearch(ctx context.Context, req providers.SearchRequest
 		s.setL1(cacheKey, resp)
 		if s.valkey != nil {
 			if encoded, err := json.Marshal(resp); err == nil {
-				_ = s.valkey.Set(ctx, cacheKey, encoded, 5*time.Minute)
+				_ = s.valkey.Set(ctx, cacheKey, encoded, 15*time.Minute)
 			}
 		}
 	}
@@ -309,14 +309,14 @@ func (s *Service) getL1(key string) (Response, bool) {
 func (s *Service) setL1(key string, resp Response) {
 	s.l1Mu.Lock()
 	defer s.l1Mu.Unlock()
-	if len(s.l1Cache) >= 128 {
+	if len(s.l1Cache) >= 256 {
 		now := time.Now()
 		for k, v := range s.l1Cache {
 			if now.After(v.expiresAt) {
 				delete(s.l1Cache, k)
 			}
 		}
-		if len(s.l1Cache) >= 128 {
+		if len(s.l1Cache) >= 256 {
 			for k := range s.l1Cache {
 				delete(s.l1Cache, k)
 				break
@@ -325,8 +325,48 @@ func (s *Service) setL1(key string, resp Response) {
 	}
 	s.l1Cache[key] = localCacheEntry{
 		resp:      resp,
-		expiresAt: time.Now().Add(3 * time.Minute),
+		expiresAt: time.Now().Add(12 * time.Minute),
 	}
+}
+
+func (s *Service) WarmCache(ctx context.Context) int {
+	totalWarmed := 0
+	cursor := ""
+	for page := 0; page < 10 && totalWarmed < 520; page++ {
+		if ctx.Err() != nil {
+			return totalWarmed
+		}
+		resp, err := s.Search(ctx, providers.SearchRequest{
+			Query:      "architecture nature cosmos",
+			Cursor:     cursor,
+			Limit:      60,
+			SafeSearch: true,
+		}, "warm-discover")
+		if err != nil || len(resp.Items) == 0 {
+			break
+		}
+		totalWarmed += len(resp.Items)
+		if !resp.HasMore || resp.NextCursor == nil || *resp.NextCursor == "" {
+			break
+		}
+		cursor = *resp.NextCursor
+	}
+
+	categories := []string{"architecture", "nature", "space", "painting", "botany", "minimalism", "portrait"}
+	for _, cat := range categories {
+		if ctx.Err() != nil {
+			break
+		}
+		resp, err := s.Search(ctx, providers.SearchRequest{
+			Query:      cat,
+			Limit:      48,
+			SafeSearch: true,
+		}, "warm-cat")
+		if err == nil {
+			totalWarmed += len(resp.Items)
+		}
+	}
+	return totalWarmed
 }
 
 func buildCacheKey(req providers.SearchRequest, ver string) string {

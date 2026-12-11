@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowUpToLine, Grid2x2, Maximize2, Minimize2, Move, StickyNote, Trash2 } from "lucide-react";
 import type { CollectionItem, ImageAsset } from "@framebase/shared-types";
 
@@ -22,6 +23,8 @@ export function MoodboardCanvas({
   onUpdateItem,
   onRemoveItem
 }: MoodboardCanvasProps) {
+  const t = useTranslations("moodboard");
+  const tCommon = useTranslations("common");
   const [localPositions, setLocalPositions] = useState<
     Record<string, { posX: number; posY: number; width: number; zIndex: number }>
   >({});
@@ -147,19 +150,19 @@ export function MoodboardCanvas({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5" style={{ color: "var(--fb-text-secondary)" }}>
             <Move className="h-3.5 w-3.5" />
-            <span>Drag cards freely on the board. Changes save automatically.</span>
+            <span>{t("hint")}</span>
           </span>
           <button
             type="button"
             onClick={() => void autoArrange()}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-medium"
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)"
             }}
           >
             <Grid2x2 className="h-3.5 w-3.5" />
-            <span>Auto-arrange grid</span>
+            <span>{t("autoArrange")}</span>
           </button>
         </div>
       )}
@@ -178,7 +181,7 @@ export function MoodboardCanvas({
         <div className="relative" style={{ width: `${canvasWidth}px`, height: `${canvasHeight}px` }}>
           {items.map((item) => {
             const rect = getRect(item);
-            const title = item.asset.title || item.asset.altText || "Untitled";
+            const title = item.asset.title || item.asset.altText || tCommon("untitled");
             const isEditingNote = editingNoteId === item.id;
             return (
               <div
@@ -213,7 +216,7 @@ export function MoodboardCanvas({
                     <button
                       type="button"
                       onClick={() => onOpenAsset(item.asset)}
-                      aria-label="Inspect image"
+                      aria-label={t("inspect")}
                       className="flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white"
                     >
                       <Maximize2 className="h-3.5 w-3.5" />
@@ -227,7 +230,7 @@ export function MoodboardCanvas({
                             setLocalPositions((p) => ({ ...p, [item.id]: { ...rect, width: nextW } }));
                             await onUpdateItem(item.id, { width: nextW });
                           }}
-                          aria-label="Widen card"
+                          aria-label={t("widen")}
                           className="flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white"
                         >
                           <ArrowUpToLine className="h-3.5 w-3.5 rotate-90" />
@@ -239,7 +242,7 @@ export function MoodboardCanvas({
                             setLocalPositions((p) => ({ ...p, [item.id]: { ...rect, width: nextW } }));
                             await onUpdateItem(item.id, { width: nextW });
                           }}
-                          aria-label="Narrow card"
+                          aria-label={t("narrow")}
                           className="flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white"
                         >
                           <Minimize2 className="h-3.5 w-3.5" />
@@ -247,7 +250,7 @@ export function MoodboardCanvas({
                         <button
                           type="button"
                           onClick={() => void onRemoveItem(item.id)}
-                          aria-label="Remove"
+                          aria-label={t("remove")}
                           className="flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -265,7 +268,7 @@ export function MoodboardCanvas({
                         type="text"
                         value={noteDraft}
                         onChange={(e) => setNoteDraft(e.target.value)}
-                        placeholder="Add note..."
+                        placeholder={t("addNotePlaceholder")}
                         className="min-w-0 flex-1 rounded-lg border px-2 py-1 text-[11px] outline-none"
                         style={{
                           backgroundColor: "var(--fb-surface-container)",
@@ -284,7 +287,7 @@ export function MoodboardCanvas({
                           color: "var(--fb-on-primary)"
                         }}
                       >
-                        Save
+                        {t("save")}
                       </button>
                     </div>
                   ) : (
@@ -293,7 +296,7 @@ export function MoodboardCanvas({
                         className="line-clamp-2 text-[11px]"
                         style={{ color: "var(--fb-text-secondary)" }}
                       >
-                        {item.note || (isOwner ? "Add a note..." : "")}
+                        {item.note || (isOwner ? t("addNotePrompt") : "")}
                       </p>
                       {isOwner && (
                         <button
@@ -302,7 +305,7 @@ export function MoodboardCanvas({
                             setEditingNoteId(item.id);
                             setNoteDraft(item.note || "");
                           }}
-                          aria-label="Edit note"
+                          aria-label={t("editNote")}
                           className="shrink-0 rounded-md p-1 opacity-70 hover:opacity-100"
                         >
                           <StickyNote className="h-3 w-3" />

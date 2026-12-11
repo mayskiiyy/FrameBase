@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, Compass, Sparkles } from "lucide-react";
+import { AlertTriangle, Compass } from "lucide-react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { FramebaseClient } from "@framebase/api-client";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -14,7 +13,6 @@ import { InfiniteFeed } from "@/components/infinite-scroll/InfiniteFeed";
 import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
 import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
-import { useAuth } from "@/components/auth/AuthProvider";
 
 const CATEGORIES = [
   { id: "", key: "all" },
@@ -35,8 +33,6 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   const locale = useLocale();
   const t = useTranslations("gallery");
   const tCat = useTranslations("categories");
-  const tLanding = useTranslations("landing");
-  const { user } = useAuth();
   const client = useMemo(() => new FramebaseClient(""), []);
 
   const [query, setQuery] = useState(initialQuery);
@@ -96,14 +92,14 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         return client.search({
           q: effectiveQ || "nature",
           cursor: pageParam,
-          limit: 24,
+          limit: 48,
           orientation: filters.orientation || undefined,
           commercial: filters.commercial || undefined,
           providers: filters.provider ? [filters.provider] : undefined,
           safeSearch: filters.safeSearch
         });
       }
-      return client.discover(pageParam, 24);
+      return client.discover(pageParam, 48);
     },
     getNextPageParam: (lastPage) => (lastPage.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined)
   });
@@ -126,19 +122,41 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    if (!isLoading && !isFetchingNextPage && hasNextPage && items.length > 0 && items.length < 180) {
+      void fetchNextPage();
+    }
+  }, [isLoading, isFetchingNextPage, hasNextPage, items.length, fetchNextPage]);
+
+  useEffect(() => {
     const pages = data?.pages;
     if (!pages || pages.length === 0) return;
     const latest = pages[pages.length - 1];
     if (!latest) return;
-    for (const asset of latest.items) {
-      const url = asset.previewUrl || asset.thumbnailUrl;
-      if (url && !preloadedUrlsRef.current.has(url)) {
-        preloadedUrlsRef.current.add(url);
-        const img = new window.Image();
-        img.decoding = "async";
-        img.src = url;
-      }
+    const queue = latest.items
+      .map((asset) => asset.previewUrl || asset.thumbnailUrl)
+      .filter((url): url is string => Boolean(url) && !preloadedUrlsRef.current.has(url));
+    if (queue.length === 0) return;
+
+    let cancelled = false;
+    let cursor = 0;
+    const workers = Math.min(6, queue.length);
+    function next() {
+      if (cancelled || cursor >= queue.length) return;
+      const url = queue[cursor++];
+      if (!url) return;
+      preloadedUrlsRef.current.add(url);
+      const img = new window.Image();
+      img.decoding = "async";
+      img.onload = next;
+      img.onerror = next;
+      img.src = url;
     }
+    for (let i = 0; i < workers; i++) {
+      next();
+    }
+    return () => {
+      cancelled = true;
+    };
   }, [data]);
 
   useEffect(() => {
@@ -188,42 +206,6 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
 
   return (
     <AppShell initialQuery={query} onSearchSubmit={(q) => setQuery(q)}>
-      {!user && query === "" && !filters.orientation && !filters.commercial && !filters.provider && (
-        <section
-          className="fb-fade-up mb-4 flex flex-col justify-between gap-4 rounded-3xl border px-5 py-4 shadow-sm transition-colors duration-200 sm:flex-row sm:items-center sm:px-6"
-          style={{
-            background:
-              "linear-gradient(135deg, color-mix(in srgb, var(--fb-primary) 11%, var(--fb-surface)) 0%, var(--fb-surface) 68%)",
-            borderColor: "var(--fb-elevated-surface)"
-          }}
-        >
-          <div className="max-w-2xl space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--fb-primary)" }}>
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{tLanding("badge")}</span>
-            </div>
-            <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-              {tLanding("heroTitle")}
-            </h1>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--fb-text-secondary)" }}>
-              {tLanding("heroSubtitle")}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center">
-            <Link
-              href={`/${locale}/login`}
-              className="inline-flex items-center rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
-              style={{
-                backgroundColor: "var(--fb-primary)",
-                color: "var(--fb-on-primary)"
-              }}
-            >
-              {tLanding("ctaRegister")}
-            </Link>
-          </div>
-        </section>
-      )}
-
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         {CATEGORIES.map((cat) => {
           const active = (query === "" && cat.id === "") || query.toLowerCase() === cat.id;

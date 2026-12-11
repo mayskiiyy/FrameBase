@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowDown,
   ArrowLeft,
@@ -33,6 +33,9 @@ export default function CollectionDetailPage() {
   const params = useParams<{ id: string }>();
   const id = decodeURIComponent(params.id);
   const locale = useLocale();
+  const t = useTranslations("collections");
+  const tCommon = useTranslations("common");
+  const tViewer = useTranslations("viewer");
   const router = useRouter();
   const { apiFetch } = useAuth();
   const { likedIds, savedIds, toggleLike, toggleSave, recordView, recordDownload } =
@@ -57,8 +60,8 @@ export default function CollectionDetailPage() {
       if (!res.ok) {
         setErrorMsg(
           res.status === 403
-            ? "This collection is private."
-            : "Collection could not be found."
+            ? t("privateError")
+            : t("notFound")
         );
         setDetail(null);
         return;
@@ -71,7 +74,7 @@ export default function CollectionDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, apiFetch]);
+  }, [id, apiFetch, t]);
 
   useEffect(() => {
     void loadCollection();
@@ -182,16 +185,26 @@ export default function CollectionDetailPage() {
   const assets: ImageAsset[] = items.map((i) => i.asset);
   const activeAsset = selectedIdx !== null ? assets[selectedIdx] ?? null : null;
 
+  function kindLabel(k: CollectionKind) {
+    return k === "moodboard" ? t("shortMoodboard") : t("shortCollection");
+  }
+
+  function visibilityLabel(v: CollectionVisibility) {
+    if (v === "private") return t("visPrivate");
+    if (v === "unlisted") return t("visUnlistedShort");
+    return t("visPublic");
+  }
+
   return (
     <AppShell>
       <div className="mb-4">
         <Link
           href={`/${locale}/collections`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium"
+          className="inline-flex items-center gap-1.5 text-xs font-medium hover:underline"
           style={{ color: "var(--fb-text-secondary)" }}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Collections</span>
+          <span>{t("backToCollections")}</span>
         </Link>
       </div>
 
@@ -208,7 +221,7 @@ export default function CollectionDetailPage() {
             borderColor: "var(--fb-elevated-surface)"
           }}
         >
-          {errorMsg || "Not found"}
+          {errorMsg || t("notFoundShort")}
         </div>
       ) : (
         <div className="space-y-6">
@@ -224,13 +237,13 @@ export default function CollectionDetailPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-semibold">{detail.collection.title}</h1>
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize"
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
                     style={{
                       backgroundColor: "var(--fb-primary-container)",
                       color: "var(--fb-on-primary-container)"
                     }}
                   >
-                    {detail.collection.kind} · {detail.collection.visibility}
+                    {kindLabel(detail.collection.kind)} · {visibilityLabel(detail.collection.visibility)}
                   </span>
                 </div>
                 {detail.collection.description && (
@@ -239,7 +252,7 @@ export default function CollectionDetailPage() {
                   </p>
                 )}
                 <p className="mt-2 text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-                  Curated by @{detail.collection.ownerUsername} · {items.length} frames
+                  {t("curatedBy", { username: detail.collection.ownerUsername, count: items.length })}
                 </p>
               </div>
 
@@ -247,20 +260,20 @@ export default function CollectionDetailPage() {
                 <button
                   type="button"
                   onClick={() => void copyShareLink()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
                   {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copiedLink ? "Copied" : "Share link"}</span>
+                  <span>{copiedLink ? tViewer("copied") : t("shareLink")}</span>
                 </button>
                 <button
                   type="button"
                   onClick={exportJSON}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Export JSON</span>
+                  <span>{tCommon("exportJson")}</span>
                 </button>
 
                 {detail.collection.isOwner && (
@@ -272,40 +285,40 @@ export default function CollectionDetailPage() {
                           detail.collection.kind === "moodboard" ? "collection" : "moodboard"
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                       style={{ borderColor: "var(--fb-elevated-surface)" }}
                     >
                       {detail.collection.kind === "moodboard" ? (
                         <>
                           <List className="h-3.5 w-3.5" />
-                          <span>Switch to List</span>
+                          <span>{t("switchToList")}</span>
                         </>
                       ) : (
                         <>
                           <LayoutGrid className="h-3.5 w-3.5" />
-                          <span>Switch to Moodboard</span>
+                          <span>{t("switchToMoodboard")}</span>
                         </>
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingMeta((v) => !v)}
-                      className="rounded-xl border px-3 py-1.5 text-xs font-medium"
+                      className="rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                       style={{ borderColor: "var(--fb-elevated-surface)" }}
                     >
-                      Edit info
+                      {t("editInfo")}
                     </button>
                     <button
                       type="button"
                       onClick={() => void deleteCollection()}
-                      className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium"
+                      className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                       style={{
                         borderColor: "var(--fb-elevated-surface)",
                         color: "var(--fb-error)"
                       }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete</span>
+                      <span>{tCommon("delete")}</span>
                     </button>
                   </>
                 )}
@@ -335,9 +348,9 @@ export default function CollectionDetailPage() {
                       borderColor: "var(--fb-elevated-surface)"
                     }}
                   >
-                    <option value="private">Private</option>
-                    <option value="unlisted">Unlisted</option>
-                    <option value="public">Public</option>
+                    <option value="private">{t("visPrivate")}</option>
+                    <option value="unlisted">{t("visUnlistedShort")}</option>
+                    <option value="public">{t("visPublic")}</option>
                   </select>
                 </div>
                 <textarea
@@ -355,7 +368,7 @@ export default function CollectionDetailPage() {
                   className="rounded-xl px-4 py-2 text-xs font-medium"
                   style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
                 >
-                  Save changes
+                  {tCommon("saveChanges")}
                 </button>
               </form>
             )}
@@ -370,7 +383,7 @@ export default function CollectionDetailPage() {
                 color: "var(--fb-text-secondary)"
               }}
             >
-              This board has no frames yet. Open any image in Discover or Search and click “Add to Collection”.
+              {t("emptyBoard")}
             </div>
           ) : detail.collection.kind === "moodboard" ? (
             <MoodboardCanvas
@@ -386,7 +399,7 @@ export default function CollectionDetailPage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item, idx) => {
-                const title = item.asset.title || item.asset.altText || "Untitled";
+                const title = item.asset.title || item.asset.altText || tCommon("untitled");
                 return (
                   <article
                     key={item.id}
@@ -431,7 +444,7 @@ export default function CollectionDetailPage() {
                               type="button"
                               disabled={idx === 0}
                               onClick={() => void moveItem(idx, -1)}
-                              aria-label="Move up"
+                              aria-label={t("moveUp")}
                               className="rounded-lg border p-1.5 disabled:opacity-40"
                               style={{ borderColor: "var(--fb-elevated-surface)" }}
                             >
@@ -441,7 +454,7 @@ export default function CollectionDetailPage() {
                               type="button"
                               disabled={idx === items.length - 1}
                               onClick={() => void moveItem(idx, 1)}
-                              aria-label="Move down"
+                              aria-label={t("moveDown")}
                               className="rounded-lg border p-1.5 disabled:opacity-40"
                               style={{ borderColor: "var(--fb-elevated-surface)" }}
                             >
@@ -451,7 +464,7 @@ export default function CollectionDetailPage() {
                           <button
                             type="button"
                             onClick={() => void handleRemoveItem(item.id)}
-                            aria-label="Remove item"
+                            aria-label={t("removeItem")}
                             className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px]"
                             style={{
                               borderColor: "var(--fb-elevated-surface)",
@@ -459,7 +472,7 @@ export default function CollectionDetailPage() {
                             }}
                           >
                             <Trash2 className="h-3 w-3" />
-                            <span>Remove</span>
+                            <span>{t("remove")}</span>
                           </button>
                         </div>
                       )}

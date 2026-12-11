@@ -196,6 +196,24 @@ func main() {
 		errCh <- srv.ListenAndServe()
 	}()
 
+	warmCtx, warmCancel := context.WithCancel(context.Background())
+	defer warmCancel()
+	go func() {
+		count := searchSvc.WarmCache(warmCtx)
+		logger.Info("search cache warmed", "items", count)
+		ticker := time.NewTicker(12 * time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-warmCtx.Done():
+				return
+			case <-ticker.C:
+				c := searchSvc.WarmCache(warmCtx)
+				logger.Info("search cache refreshed", "items", c)
+			}
+		}
+	}()
+
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 

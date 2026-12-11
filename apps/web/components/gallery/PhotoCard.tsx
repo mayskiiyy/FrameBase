@@ -36,7 +36,7 @@ export function PhotoCard({
 
   return (
     <article
-      className="fb-card-visibility fb-fade-up group relative overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--fb-outline)] hover:shadow-lg"
+      className="group relative overflow-hidden rounded-2xl border transition-shadow duration-150 hover:border-[var(--fb-outline)] hover:shadow-lg"
       style={{
         backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)"

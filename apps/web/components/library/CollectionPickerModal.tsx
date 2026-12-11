@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, FolderPlus, LayoutGrid, Plus, X } from "lucide-react";
 import type { CollectionKind, CollectionSummary, ImageAsset } from "@framebase/shared-types";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -28,6 +28,9 @@ export function CollectionPickerModal({
   onCreate
 }: CollectionPickerModalProps) {
   const locale = useLocale();
+  const t = useTranslations("collections");
+  const tCommon = useTranslations("common");
+  const tViewer = useTranslations("viewer");
   const { user } = useAuth();
   const [note, setNote] = useState("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
@@ -79,15 +82,15 @@ export function CollectionPickerModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold">Save to Collection or Moodboard</h3>
+            <h3 className="text-base font-semibold">{t("pickerTitle")}</h3>
             <p className="truncate text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-              {asset.title || asset.altText || "Untitled frame"}
+              {asset.title || asset.altText || t("untitledFrame")}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tViewer("close")}
             className="flex h-8 w-8 items-center justify-center rounded-full"
             style={{ backgroundColor: "var(--fb-surface-container)" }}
           >
@@ -100,14 +103,14 @@ export function CollectionPickerModal({
             className="rounded-2xl p-4 text-center text-xs"
             style={{ backgroundColor: "var(--fb-surface-container)" }}
           >
-            <p className="mb-3">Sign in to organize frames into collections and interactive moodboards.</p>
+            <p className="mb-3">{t("pickerSignInPrompt")}</p>
             <Link
               href={`/${locale}/login`}
               onClick={onClose}
               className="inline-block rounded-xl px-4 py-2 font-medium"
               style={{ backgroundColor: "var(--fb-primary)", color: "var(--fb-on-primary)" }}
             >
-              Sign in
+              {tCommon("signIn")}
             </Link>
           </div>
         ) : (
@@ -116,7 +119,7 @@ export function CollectionPickerModal({
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional note (e.g. lighting reference, color palette)"
+              placeholder={t("notePlaceholder")}
               className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
               style={{
                 backgroundColor: "var(--fb-surface-container)",
@@ -127,11 +130,18 @@ export function CollectionPickerModal({
             <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
               {collections.length === 0 ? (
                 <p className="py-3 text-center text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-                  No collections yet. Create your first one below.
+                  {t("pickerEmpty")}
                 </p>
               ) : (
                 collections.map((col) => {
                   const isAdded = addedIds.has(col.id);
+                  const kindText = col.kind === "moodboard" ? t("shortMoodboard") : t("shortCollection");
+                  const visText =
+                    col.visibility === "private"
+                      ? t("visPrivate")
+                      : col.visibility === "unlisted"
+                        ? t("visUnlistedShort")
+                        : t("visPublic");
                   return (
                     <button
                       key={col.id}
@@ -157,7 +167,11 @@ export function CollectionPickerModal({
                           <span className="truncate">{col.title}</span>
                         </div>
                         <p className="text-[11px] opacity-75">
-                          {col.kind} · {col.visibility} · {col.itemCount} items
+                          {t("pickerItemMeta", {
+                            kind: kindText,
+                            visibility: visText,
+                            count: col.itemCount
+                          })}
                         </p>
                       </div>
                       {isAdded ? (
@@ -179,13 +193,13 @@ export function CollectionPickerModal({
                 borderColor: "var(--fb-elevated-surface)"
               }}
             >
-              <p className="text-xs font-medium">Quick create & add</p>
+              <p className="text-xs font-medium">{t("quickCreate")}</p>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="New board title"
+                  placeholder={t("newBoardTitle")}
                   className="min-w-0 flex-1 rounded-xl border px-3 py-1.5 text-xs outline-none"
                   style={{
                     backgroundColor: "var(--fb-surface)",
@@ -201,8 +215,8 @@ export function CollectionPickerModal({
                     borderColor: "var(--fb-elevated-surface)"
                   }}
                 >
-                  <option value="collection">Collection</option>
-                  <option value="moodboard">Moodboard</option>
+                  <option value="collection">{t("shortCollection")}</option>
+                  <option value="moodboard">{t("shortMoodboard")}</option>
                 </select>
                 <button
                   type="submit"
@@ -213,7 +227,7 @@ export function CollectionPickerModal({
                     color: "var(--fb-on-primary)"
                   }}
                 >
-                  Add
+                  {t("add")}
                 </button>
               </div>
             </form>

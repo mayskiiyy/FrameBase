@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock, Download, Eye, Search, Trash2 } from "lucide-react";
 import type { HistoryResponse, ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -17,6 +17,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function HistoryPage() {
   const locale = useLocale();
+  const t = useTranslations("history");
+  const tCommon = useTranslations("common");
   const { user, loading: authLoading, apiFetch } = useAuth();
   const {
     likedIds,
@@ -116,14 +118,14 @@ export default function HistoryPage() {
     <AppShell>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">History</h1>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-xs" style={{ color: "var(--fb-text-secondary)" }}>
-            Review or clear your recent searches, viewed frames, and downloads.
+            {t("subtitle")}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium"
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)"
@@ -134,13 +136,13 @@ export default function HistoryPage() {
               checked={history.saveHistory}
               onChange={(e) => void toggleSaveHistory(e.target.checked)}
             />
-            <span>Save history</span>
+            <span>{t("saveHistory")}</span>
           </label>
 
           <button
             type="button"
             onClick={() => void clearHistory("all")}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
             style={{
               backgroundColor: "var(--fb-surface)",
               borderColor: "var(--fb-elevated-surface)",
@@ -148,7 +150,7 @@ export default function HistoryPage() {
             }}
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Clear all</span>
+            <span>{t("clearAll")}</span>
           </button>
         </div>
       </div>
@@ -157,16 +159,16 @@ export default function HistoryPage() {
         <div className="flex gap-2">
           {(
             [
-              { id: "searches", label: `Searches (${history.searches.length})`, Icon: Search },
-              { id: "views", label: `Viewed (${history.views.length})`, Icon: Eye },
-              { id: "downloads", label: `Downloads (${history.downloads.length})`, Icon: Download }
+              { id: "searches", label: t("tabSearches", { count: history.searches.length }), Icon: Search },
+              { id: "views", label: t("tabViews", { count: history.views.length }), Icon: Eye },
+              { id: "downloads", label: t("tabDownloads", { count: history.downloads.length }), Icon: Download }
             ] as const
           ).map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 hover:brightness-110"
               style={{
                 backgroundColor:
                   tab === id ? "var(--fb-primary)" : "var(--fb-surface-container)",
@@ -189,7 +191,14 @@ export default function HistoryPage() {
           className="text-xs font-medium hover:underline"
           style={{ color: "var(--fb-text-secondary)" }}
         >
-          Clear {tab}
+          {t("clearTab", {
+            tab:
+              tab === "searches"
+                ? t("tabNameSearches")
+                : tab === "views"
+                  ? t("tabNameViews")
+                  : t("tabNameDownloads")
+          })}
         </button>
       </div>
 
@@ -209,7 +218,7 @@ export default function HistoryPage() {
             }}
           >
             <Clock className="mx-auto mb-2 h-6 w-6 opacity-60" />
-            <p>No search queries recorded yet.</p>
+            <p>{t("emptySearches")}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -230,14 +239,14 @@ export default function HistoryPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{entry.query}</p>
                     <p style={{ color: "var(--fb-text-secondary)" }}>
-                      {entry.resultCount} results · {entry.createdAt.slice(0, 16).replace("T", " ")}
+                      {t("resultsCount", { count: entry.resultCount })} · {entry.createdAt.slice(0, 16).replace("T", " ")}
                     </p>
                   </div>
                 </Link>
                 <button
                   type="button"
                   onClick={() => void deleteSearchEntry(entry.id)}
-                  aria-label="Delete search entry"
+                  aria-label={t("deleteSearchEntry")}
                   className="rounded-lg p-1.5 opacity-70 hover:opacity-100"
                   style={{ color: "var(--fb-error)" }}
                 >
@@ -257,12 +266,12 @@ export default function HistoryPage() {
               color: "var(--fb-text-secondary)"
             }}
           >
-            No viewed frames recorded yet.
+            {t("emptyViews")}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {history.views.map((entry) => {
-              const title = entry.asset.title || entry.asset.altText || "Untitled";
+              const title = entry.asset.title || entry.asset.altText || tCommon("untitled");
               return (
                 <button
                   key={entry.assetId}
@@ -282,7 +291,7 @@ export default function HistoryPage() {
                   <div className="p-3 text-xs">
                     <p className="truncate font-medium">{title}</p>
                     <p className="mt-0.5 truncate text-[11px]" style={{ color: "var(--fb-text-secondary)" }}>
-                      Viewed {entry.viewedAt.slice(0, 16).replace("T", " ")}
+                      {t("viewedAt", { date: entry.viewedAt.slice(0, 16).replace("T", " ") })}
                     </p>
                   </div>
                 </button>
@@ -299,12 +308,12 @@ export default function HistoryPage() {
             color: "var(--fb-text-secondary)"
           }}
         >
-          No downloads recorded yet.
+          {t("emptyDownloads")}
         </div>
       ) : (
         <div className="space-y-2">
           {history.downloads.map((entry) => {
-            const title = entry.asset.title || entry.asset.altText || "Untitled";
+            const title = entry.asset.title || entry.asset.altText || tCommon("untitled");
             return (
               <div
                 key={entry.id}
@@ -327,7 +336,7 @@ export default function HistoryPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{title}</p>
                     <p style={{ color: "var(--fb-text-secondary)" }}>
-                      {entry.asset.originalSource} · {entry.format ? entry.format.toUpperCase() : "ORIGINAL"} ·{" "}
+                      {entry.asset.originalSource} · {entry.format ? entry.format.toUpperCase() : t("original")} ·{" "}
                       {entry.createdAt.slice(0, 16).replace("T", " ")}
                     </p>
                   </div>
@@ -336,10 +345,10 @@ export default function HistoryPage() {
                   href={entry.asset.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border px-3 py-1.5 font-medium"
+                  className="rounded-xl border px-3 py-1.5 font-medium transition-colors hover:bg-[var(--fb-surface-container)]"
                   style={{ borderColor: "var(--fb-elevated-surface)" }}
                 >
-                  Open file
+                  {t("openFile")}
                 </a>
               </div>
             );

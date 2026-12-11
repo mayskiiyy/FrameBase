@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { UserCheck, UserPlus } from "lucide-react";
 import type { ImageAsset } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -23,6 +24,7 @@ interface AuthorProfileData {
 }
 
 export function AuthorProfileView({ authorKey }: { authorKey: string }) {
+  const t = useTranslations("author");
   const { user, apiFetch } = useAuth();
   const [profile, setProfile] = useState<AuthorProfileData | null>(null);
   const [items, setItems] = useState<ImageAsset[]>([]);
@@ -82,7 +84,7 @@ export function AuthorProfileView({ authorKey }: { authorKey: string }) {
             borderColor: "var(--fb-elevated-surface)"
           }}
         >
-          <p className="text-sm font-medium">Author profile not found</p>
+          <p className="text-sm font-medium">{t("notFound")}</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -103,7 +105,7 @@ export function AuthorProfileView({ authorKey }: { authorKey: string }) {
                     color: "var(--fb-on-primary-container)"
                   }}
                 >
-                  {profile.isNative ? "Framebase Author" : `External · ${profile.provider}`}
+                  {profile.isNative ? t("nativeBadge") : t("externalBadge", { provider: profile.provider })}
                 </span>
               </div>
               {profile.username && (
@@ -117,9 +119,9 @@ export function AuthorProfileView({ authorKey }: { authorKey: string }) {
                 </p>
               )}
               <p className="mt-2 text-xs font-medium">
-                {profile.followerCount} followers
+                {t("followers", { count: profile.followerCount })}
                 {profile.isNative && typeof profile.publishedCount === "number"
-                  ? ` · ${profile.publishedCount} published photos`
+                  ? t("publishedPhotos", { count: profile.publishedCount })
                   : ""}
               </p>
             </div>
@@ -135,7 +137,7 @@ export function AuthorProfileView({ authorKey }: { authorKey: string }) {
                 }}
               >
                 {profile.following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                <span>{profile.following ? "Following" : "Follow"}</span>
+                <span>{profile.following ? t("following") : t("follow")}</span>
               </button>
             )}
           </section>
