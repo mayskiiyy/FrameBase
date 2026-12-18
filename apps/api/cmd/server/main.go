@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/mayskiiyy/framebase/apps/api/internal/admin"
 	"github.com/mayskiiyy/framebase/apps/api/internal/auth"
 	"github.com/mayskiiyy/framebase/apps/api/internal/authors"
 	"github.com/mayskiiyy/framebase/apps/api/internal/library"
@@ -80,6 +81,7 @@ func main() {
 	authorHandler := authors.NewHandler(db, registry, searchSvc)
 	uploadHandler := uploads.NewHandler(db, localStore, procSvc, searchSvc, limiter)
 	modHandler := moderation.NewHandler(db, searchSvc, limiter)
+	adminHandler := admin.NewHandler(db, sessionMgr)
 	notifHandler := notifications.NewHandler(db)
 	libHandler := library.NewHandler(db, searchSvc)
 
@@ -171,13 +173,26 @@ func main() {
 		})
 
 		r.Group(func(mod chi.Router) {
-			mod.Use(auth.RequireRole("moderator", "admin"))
+			mod.Use(auth.RequireRole(auth.RoleModerator, auth.RoleAdmin, auth.RoleRoot))
+			mod.Get("/admin/overview", adminHandler.Overview)
 			mod.Get("/admin/reports", modHandler.ListReports)
+			mod.Post("/admin/reports/{id}/resolve", modHandler.ResolveReport)
 			mod.Get("/admin/moderation/queue", modHandler.Queue)
 			mod.Post("/admin/moderation/{id}/approve", modHandler.Approve)
 			mod.Post("/admin/moderation/{id}/reject", modHandler.Reject)
 			mod.Post("/admin/assets/{id}/hide", modHandler.HideAsset)
 			mod.Post("/admin/assets/{id}/restore", modHandler.RestoreAsset)
+		})
+
+		r.Group(func(adm chi.Router) {
+			adm.Use(auth.RequireRole(auth.RoleAdmin, auth.RoleRoot))
+			adm.Get("/admin/users", adminHandler.ListUsers)
+			adm.Get("/admin/users/{id}", adminHandler.GetUser)
+			adm.Patch("/admin/users/{id}", adminHandler.UpdateUser)
+			adm.Post("/admin/users/{id}/revoke-sessions", adminHandler.RevokeUserSessions)
+			adm.Post("/admin/users/{id}/reset-password", adminHandler.ResetUserPassword)
+			adm.Delete("/admin/users/{id}", adminHandler.DeleteUser)
+			adm.Get("/admin/audit", adminHandler.ListAuditLogs)
 		})
 	})
 

@@ -174,17 +174,20 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 <Bell className="h-4 w-4 shrink-0" />
                 {!collapsed && <span>{t("nav.notifications")}</span>}
               </Link>
-              {(user.role === "moderator" || user.role === "admin") && (
+              {(user.role === "moderator" || user.role === "admin" || user.role === "root") && (
                 <Link
                   href={`/${locale}/admin`}
-                  title={collapsed ? t("nav.moderation") : undefined}
+                  title={collapsed ? (user.role === "moderator" ? t("nav.moderation") : t("nav.admin")) : undefined}
                   className={`flex items-center rounded-xl py-2 transition-colors hover:bg-[var(--fb-surface-container)] ${
                     collapsed ? "justify-center px-0" : "gap-2.5 px-3"
                   }`}
-                  style={{ color: "var(--fb-primary)" }}
+                  style={{
+                    backgroundColor: pathname === `/${locale}/admin` ? "var(--fb-primary-container)" : "transparent",
+                    color: pathname === `/${locale}/admin` ? "var(--fb-on-primary-container)" : "var(--fb-primary)"
+                  }}
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
-                  {!collapsed && <span>{t("nav.moderation")}</span>}
+                  {!collapsed && <span>{user.role === "moderator" ? t("nav.moderation") : t("nav.admin")}</span>}
                 </Link>
               )}
             </>

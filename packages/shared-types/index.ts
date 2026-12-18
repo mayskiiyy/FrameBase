@@ -166,3 +166,86 @@ export interface HistoryResponse {
   views: ViewHistoryEntry[];
   downloads: DownloadHistoryEntry[];
 }
+
+export type UserRole = "user" | "moderator" | "admin" | "root";
+
+export interface AdminOverview {
+  totalUsers: number;
+  verifiedUsers: number;
+  blockedUsers: number;
+  rootCount: number;
+  adminCount: number;
+  moderatorCount: number;
+  pendingModeration: number;
+  openReports: number;
+  publishedAssets: number;
+  totalAssets: number;
+  totalCollections: number;
+  activeSessions: number;
+  totalStorageBytes: number;
+  globalQuotaBytes: number;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  email: string;
+  username: string;
+  displayName: string;
+  role: UserRole;
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  isBlocked: boolean;
+  activeSessions: number;
+  photoCount: number;
+  storageBytes: number;
+  collectionCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminUserSession {
+  id: string;
+  userAgent: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface AdminAuditEntry {
+  id: string;
+  actorUserId: string | null;
+  actorUsername: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface AdminUserDetailResponse {
+  user: AdminUserSummary;
+  profile: {
+    bio: string;
+    location: string;
+    website: string;
+  };
+  sessions: AdminUserSession[];
+  audit: AdminAuditEntry[];
+}
+
+export interface AdminUsersListResponse {
+  items: AdminUserSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface AdminReportItem {
+  id: string;
+  assetId: string;
+  reason: string;
+  details: string;
+  status: string;
+  resolutionNote: string;
+  createdAt: string;
+  updatedAt: string;
+}

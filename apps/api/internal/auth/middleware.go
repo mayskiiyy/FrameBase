@@ -6,6 +6,49 @@ import (
 	"net/http"
 )
 
+const (
+	RoleUser      = "user"
+	RoleModerator = "moderator"
+	RoleAdmin     = "admin"
+	RoleRoot      = "root"
+)
+
+func IsValidRole(role string) bool {
+	switch role {
+	case RoleUser, RoleModerator, RoleAdmin, RoleRoot:
+		return true
+	default:
+		return false
+	}
+}
+
+func IsModeratorOrHigher(role string) bool {
+	return role == RoleModerator || role == RoleAdmin || role == RoleRoot
+}
+
+func IsAdminOrHigher(role string) bool {
+	return role == RoleAdmin || role == RoleRoot
+}
+
+func IsRoot(role string) bool {
+	return role == RoleRoot
+}
+
+func RoleRank(role string) int {
+	switch role {
+	case RoleRoot:
+		return 3
+	case RoleAdmin:
+		return 2
+	case RoleModerator:
+		return 1
+	case RoleUser:
+		return 0
+	default:
+		return -1
+	}
+}
+
 func OptionalAuth(sm *SessionManager) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

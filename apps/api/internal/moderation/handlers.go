@@ -106,9 +106,56 @@ func (h *Handler) Queue(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
+type resolveReportRequest struct {
+	Status         string `json:"status"`
+	ResolutionNote string `json:"resolutionNote"`
+}
+
+func (h *Handler) ResolveReport(w http.ResponseWriter, r *http.Request) {
+	p, ok := auth.PrincipalFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "authentication required")
+		return
+	}
+	id := chi.URLParam(r, "id")
+	var req resolveReportRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8*1024)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", "invalid request body")
+		return
+	}
+	status := req.Status
+	if status != "resolved" && status != "dismissed" && status != "open" {
+		writeError(w, http.StatusBadRequest, "invalid_status", "status must be open, resolved, or dismissed")
+		return
+	}
+	note := security.SanitizePlainText(req.ResolutionNote, 400)
+	res, err := h.db.ExecContext(r.Context(), `
+		UPDATE reports
+		SET status = ?,
+		    resolved_by_user_id = ?,
+		    resolution_note = ?,
+		    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE id = ?`, status, p.ID, note, id,
+	)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "db_error", "failed to update report")
+		return
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		writeError(w, http.StatusNotFound, "report_not_found", "report not found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id":             id,
+		"status":         status,
+		"resolutionNote": note,
+	})
+}
+
 func (h *Handler) ListReports(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.QueryContext(r.Context(), `
-		SELECT id, asset_id, reason, details, status, created_at
+		SELECT id, asset_id, reason, details, status, COALESCE(resolution_note, ''), created_at, updated_at
 		FROM reports ORDER BY created_at DESC LIMIT 100`,
 	)
 	if err != nil {
@@ -119,15 +166,17 @@ func (h *Handler) ListReports(w http.ResponseWriter, r *http.Request) {
 
 	items := make([]map[string]any, 0)
 	for rows.Next() {
-		var id, assetID, reason, details, status, createdAt string
-		if rows.Scan(&id, &assetID, &reason, &details, &status, &createdAt) == nil {
+		var id, assetID, reason, details, status, note, createdAt, updatedAt string
+		if rows.Scan(&id, &assetID, &reason, &details, &status, &note, &createdAt, &updatedAt) == nil {
 			items = append(items, map[string]any{
-				"id":        id,
-				"assetId":   assetID,
-				"reason":    reason,
-				"details":   details,
-				"status":    status,
-				"createdAt": createdAt,
+				"id":             id,
+				"assetId":        assetID,
+				"reason":         reason,
+				"details":        details,
+				"status":         status,
+				"resolutionNote": note,
+				"createdAt":      createdAt,
+				"updatedAt":      updatedAt,
 			})
 		}
 	}

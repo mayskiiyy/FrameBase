@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/mayskiiyy/framebase/apps/api/internal/auth"
 	"github.com/mayskiiyy/framebase/apps/api/internal/platform"
 	"github.com/mayskiiyy/framebase/apps/api/internal/providers/bootstrap"
 	"github.com/mayskiiyy/framebase/apps/api/migrations"
@@ -14,7 +15,7 @@ import (
 func main() {
 	cmd := flag.String("cmd", "integrity-check", "command: migrate | integrity-check | provider-status | promote-user")
 	username := flag.String("username", "", "username for promote-user")
-	role := flag.String("role", "admin", "role for promote-user: user | moderator | admin")
+	role := flag.String("role", "admin", "role for promote-user: user | moderator | admin | root")
 	flag.Parse()
 
 	cfg := platform.LoadConfig()
@@ -47,7 +48,7 @@ func main() {
 			fmt.Printf("%s enabled=%v approved=%v weight=%d\n", p.ID, p.Enabled, p.Approved, p.Weight)
 		}
 	case "promote-user":
-		if *username == "" || (*role != "user" && *role != "moderator" && *role != "admin") {
+		if *username == "" || !auth.IsValidRole(*role) {
 			fmt.Fprintln(os.Stderr, "valid -username and -role required")
 			os.Exit(2)
 		}

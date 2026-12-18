@@ -656,7 +656,7 @@ func (h *Handler) ServeMedia(w http.ResponseWriter, r *http.Request) {
 	isPublished := status.Valid && status.String == "published"
 	if !isPublished {
 		p, ok := auth.PrincipalFromContext(r.Context())
-		if !ok || (p.ID != ownerID && p.Role != "moderator" && p.Role != "admin") {
+		if !ok || (p.ID != ownerID && !auth.IsModeratorOrHigher(p.Role)) {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}

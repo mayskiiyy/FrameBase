@@ -256,6 +256,128 @@ paths:
       responses:
         "200":
           description: Entry deleted
+  /admin/overview:
+    get:
+      summary: Get live platform statistics for moderation and admin console
+      responses:
+        "200":
+          description: Overview statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+  /admin/users:
+    get:
+      summary: List user accounts with search and filters (admin or root)
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [user, moderator, admin, root]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, blocked, verified, unverified]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Paginated user list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUsersListResponse"
+  /admin/users/{id}:
+    get:
+      summary: Get account details, active sessions, and audit history (admin or root)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User details
+    patch:
+      summary: Update account display name, role, block status, or email verification (admin or root)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User updated
+    delete:
+      summary: Delete user account (admin or root, subject to role hierarchy and last-root protection)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User deleted
+  /admin/users/{id}/revoke-sessions:
+    post:
+      summary: Revoke all active sessions for a user (admin or root)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sessions revoked
+  /admin/users/{id}/reset-password:
+    post:
+      summary: Set a new password for a user and revoke active sessions (admin or root)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Password updated
+  /admin/reports/{id}/resolve:
+    post:
+      summary: Update report status and resolution note (moderator, admin, or root)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Report updated
+  /admin/audit:
+    get:
+      summary: List recent administrative audit log entries (admin or root)
+      responses:
+        "200":
+          description: Audit log entries
 components:
   schemas:
     HealthResponse:
@@ -493,3 +615,83 @@ components:
         addedAt:
           type: string
           format: date-time
+    AdminOverview:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        verifiedUsers:
+          type: integer
+        blockedUsers:
+          type: integer
+        rootCount:
+          type: integer
+        adminCount:
+          type: integer
+        moderatorCount:
+          type: integer
+        pendingModeration:
+          type: integer
+        openReports:
+          type: integer
+        publishedAssets:
+          type: integer
+        totalAssets:
+          type: integer
+        totalCollections:
+          type: integer
+        activeSessions:
+          type: integer
+        totalStorageBytes:
+          type: integer
+        globalQuotaBytes:
+          type: integer
+    AdminUserSummary:
+      type: object
+      required: [id, email, username, displayName, role, emailVerified, isBlocked, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [user, moderator, admin, root]
+        emailVerified:
+          type: boolean
+        emailVerifiedAt:
+          type: [string, "null"]
+        isBlocked:
+          type: boolean
+        activeSessions:
+          type: integer
+        photoCount:
+          type: integer
+        storageBytes:
+          type: integer
+        collectionCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AdminUsersListResponse:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUserSummary"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
