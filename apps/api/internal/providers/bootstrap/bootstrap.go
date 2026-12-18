@@ -35,6 +35,6 @@ func BuildRegistryWithClient(cfg platform.Config, db *sql.DB, client *http.Clien
 	reg.Register(met.New("", client), true, true)
 	reg.Register(smithsonian.New("", cfg.SmithsonianAPIKey, client), cfg.SmithsonianAPIKey != "", true)
 	reg.Register(cleveland.New("", client), true, true)
-	reg.Register(unsplash.New("", cfg.UnsplashAccessKey, cfg.UnsplashApproved, client), false, cfg.UnsplashApproved)
+	reg.Register(unsplash.New("", cfg.UnsplashAccessKey, cfg.UnsplashApproved, client), cfg.UnsplashApproved && cfg.UnsplashAccessKey != "", cfg.UnsplashApproved)
 	return reg
 }

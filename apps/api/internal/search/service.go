@@ -102,9 +102,9 @@ func (s *Service) executeSearch(ctx context.Context, req providers.SearchRequest
 		partial bool
 	)
 
-	perProviderLimit := 10
+	perProviderLimit := 16
 	if len(active) <= 3 {
-		perProviderLimit = 18
+		perProviderLimit = 24
 	}
 
 	for i, entry := range active {
@@ -205,7 +205,7 @@ func (s *Service) executeSearch(ctx context.Context, req providers.SearchRequest
 		s.setL1(cacheKey, resp)
 		if s.valkey != nil {
 			if encoded, err := json.Marshal(resp); err == nil {
-				_ = s.valkey.Set(ctx, cacheKey, encoded, 15*time.Minute)
+				_ = s.valkey.Set(ctx, cacheKey, encoded, 45*time.Minute)
 			}
 		}
 	}
@@ -325,43 +325,21 @@ func (s *Service) setL1(key string, resp Response) {
 	}
 	s.l1Cache[key] = localCacheEntry{
 		resp:      resp,
-		expiresAt: time.Now().Add(12 * time.Minute),
+		expiresAt: time.Now().Add(30 * time.Minute),
 	}
 }
 
 func (s *Service) WarmCache(ctx context.Context) int {
 	totalWarmed := 0
-	cursor := ""
-	for page := 0; page < 10 && totalWarmed < 520; page++ {
+	for _, q := range []string{"landscape", "nature"} {
 		if ctx.Err() != nil {
 			return totalWarmed
 		}
 		resp, err := s.Search(ctx, providers.SearchRequest{
-			Query:      "architecture nature cosmos",
-			Cursor:     cursor,
-			Limit:      60,
+			Query:      q,
+			Limit:      24,
 			SafeSearch: true,
 		}, "warm-discover")
-		if err != nil || len(resp.Items) == 0 {
-			break
-		}
-		totalWarmed += len(resp.Items)
-		if !resp.HasMore || resp.NextCursor == nil || *resp.NextCursor == "" {
-			break
-		}
-		cursor = *resp.NextCursor
-	}
-
-	categories := []string{"architecture", "nature", "space", "painting", "botany", "minimalism", "portrait"}
-	for _, cat := range categories {
-		if ctx.Err() != nil {
-			break
-		}
-		resp, err := s.Search(ctx, providers.SearchRequest{
-			Query:      cat,
-			Limit:      48,
-			SafeSearch: true,
-		}, "warm-cat")
 		if err == nil {
 			totalWarmed += len(resp.Items)
 		}

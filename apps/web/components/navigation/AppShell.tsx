@@ -89,7 +89,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r transition-all duration-150 md:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r transition-[width] duration-150 md:flex ${
           collapsed ? "w-[72px]" : "w-[240px]"
         }`}
         style={{
@@ -119,7 +119,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
             onClick={toggleCollapsed}
             aria-label={t("nav.collapse")}
             title={t("nav.collapse")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-150 hover:bg-[var(--fb-surface-container)] hover:text-[var(--fb-text-primary)] active:scale-95"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-[var(--fb-surface-container)] hover:text-[var(--fb-text-primary)] active:scale-95"
             style={{ color: "var(--fb-text-secondary)" }}
           >
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -134,7 +134,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
                 key={href}
                 href={href}
                 title={collapsed ? label : undefined}
-                className={`group flex items-center rounded-xl py-2.5 text-sm font-medium transition-all duration-150 hover:bg-[var(--fb-surface-container)] active:scale-[0.98] ${
+                className={`group flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors duration-150 hover:bg-[var(--fb-surface-container)] active:scale-[0.98] ${
                   collapsed ? "justify-center px-0" : "gap-3 px-3"
                 }`}
                 style={{

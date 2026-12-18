@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
@@ -81,6 +81,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+  setRequestLocale(locale);
 
   const messages = await getMessages();
 
@@ -100,6 +101,11 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <link rel="preconnect" href="https://openaccess-cdn.clevelandart.org" />
+        <link rel="preconnect" href="https://thumb.wikimedia.org" />
+        <link rel="preconnect" href="https://images.metmuseum.org" />
+        <link rel="preconnect" href="https://images-assets.nasa.gov" />
+        <link rel="dns-prefetch" href="https://api.openverse.org" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

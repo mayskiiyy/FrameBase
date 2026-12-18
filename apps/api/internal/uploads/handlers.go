@@ -672,9 +672,13 @@ func (h *Handler) ServeMedia(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", mimeType)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	if isPublished {
-		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	} else {
-		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("Cache-Control", "private, no-cache")
+	}
+	if stat, statErr := f.Stat(); statErr == nil {
+		http.ServeContent(w, r, file, stat.ModTime(), f)
+		return
 	}
 	_, _ = io.Copy(w, f)
 }

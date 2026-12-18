@@ -28,7 +28,8 @@ const SOURCES = [
   { id: "nasa", label: "NASA" },
   { id: "artic", label: "Art Institute" },
   { id: "met", label: "The Met" },
-  { id: "cleveland", label: "Cleveland" }
+  { id: "cleveland", label: "Cleveland" },
+  { id: "unsplash", label: "Unsplash" }
 ];
 
 export function FilterBar({

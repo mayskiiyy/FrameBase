@@ -2,14 +2,26 @@
 
 import { memo } from "react";
 import { Bookmark, Download, ExternalLink, Heart } from "lucide-react";
-import { useTranslations } from "next-intl";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { ProgressiveImage } from "@/components/progressive-image/ProgressiveImage";
+
+export interface PhotoCardLabels {
+  untitled: string;
+  unknownLicense: string;
+  imageUnavailable: string;
+  source: string;
+  like: string;
+  save: string;
+  download: string;
+}
 
 interface PhotoCardProps {
   asset: ImageAsset;
   mode: GalleryMode;
-  priority?: boolean;
+  labels: PhotoCardLabels;
+  aspectRatioOverride?: number;
+  eager?: boolean;
+  fetchPriority?: "high" | "low" | "auto";
   liked: boolean;
   saved: boolean;
   onOpen: (asset: ImageAsset) => void;
@@ -21,7 +33,10 @@ interface PhotoCardProps {
 export const PhotoCard = memo(function PhotoCard({
   asset,
   mode,
-  priority = false,
+  labels,
+  aspectRatioOverride,
+  eager = false,
+  fetchPriority = "auto",
   liked,
   saved,
   onOpen,
@@ -29,15 +44,15 @@ export const PhotoCard = memo(function PhotoCard({
   onToggleSave,
   onDownload
 }: PhotoCardProps) {
-  const tGallery = useTranslations("gallery");
-  const tViewer = useTranslations("viewer");
-  const title = asset.title || asset.altText || tGallery("untitled");
+  const title = asset.title || asset.altText || labels.untitled;
   const author = asset.authorName || asset.originalSource;
-  const aspect = mode === "grid" ? 1 : asset.aspectRatio;
+  const aspect = mode === "grid" ? 1 : (aspectRatioOverride ?? asset.aspectRatio);
 
   return (
     <article
-      className="group relative overflow-hidden rounded-2xl border transition-shadow duration-150 hover:border-[var(--fb-outline)] hover:shadow-lg"
+      className={`group relative overflow-hidden rounded-2xl border transition-shadow duration-150 hover:border-[var(--fb-outline)] hover:shadow-lg ${
+        eager ? "" : "fb-card-visibility"
+      }`}
       style={{
         backgroundColor: "var(--fb-surface)",
         borderColor: "var(--fb-elevated-surface)"
@@ -49,26 +64,30 @@ export const PhotoCard = memo(function PhotoCard({
         className="relative block w-full overflow-hidden text-left focus:outline-none focus-visible:ring-2"
       >
         <ProgressiveImage
-          src={asset.previewUrl || asset.thumbnailUrl}
+          src={asset.thumbnailUrl || asset.previewUrl}
           alt={asset.altText || title}
           aspectRatio={aspect}
-          priority={priority}
+          width={asset.width}
+          height={asset.height}
+          eager={eager}
+          fetchPriority={fetchPriority}
+          unavailableLabel={labels.imageUnavailable}
           imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
       </button>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5 opacity-0 transition-all duration-200 group-focus-within:opacity-100 group-hover:opacity-100 sm:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 sm:pointer-events-auto">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleLike(asset);
           }}
-          aria-label={tViewer("like")}
-          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 active:scale-95"
+          aria-label={labels.like}
+          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
           style={{
-            backgroundColor: liked ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
+            backgroundColor: liked ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.78)",
             color: liked ? "var(--fb-on-primary)" : "#FFFFFF"
           }}
         >
@@ -82,10 +101,10 @@ export const PhotoCard = memo(function PhotoCard({
               e.stopPropagation();
               onToggleSave(asset);
             }}
-            aria-label={tViewer("save")}
-            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 active:scale-95"
+            aria-label={labels.save}
+            className="flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
             style={{
-              backgroundColor: saved ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.65)",
+              backgroundColor: saved ? "var(--fb-primary)" : "rgba(16, 17, 16, 0.78)",
               color: saved ? "var(--fb-on-primary)" : "#FFFFFF"
             }}
           >
@@ -100,10 +119,10 @@ export const PhotoCard = memo(function PhotoCard({
               e.stopPropagation();
               onDownload?.(asset);
             }}
-            aria-label={tViewer("download")}
-            className="flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 hover:scale-110 hover:bg-black/80 active:scale-95"
+            aria-label={labels.download}
+            className="flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 hover:bg-black/90 active:scale-95"
             style={{
-              backgroundColor: "rgba(16, 17, 16, 0.65)",
+              backgroundColor: "rgba(16, 17, 16, 0.78)",
               color: "#FFFFFF"
             }}
           >
@@ -116,14 +135,14 @@ export const PhotoCard = memo(function PhotoCard({
         <div className="min-w-0">
           <p className="truncate text-xs font-medium">{title}</p>
           <p className="truncate text-[11px]" style={{ color: "var(--fb-text-secondary)" }}>
-            {author} · {asset.license?.name || tGallery("unknownLicense")}
+            {author} · {asset.license?.name || labels.unknownLicense}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:hidden">
           <button
             type="button"
             onClick={() => onToggleSave(asset)}
-            aria-label={tViewer("save")}
+            aria-label={labels.save}
             className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{
               backgroundColor: "var(--fb-surface-container)",
@@ -136,7 +155,7 @@ export const PhotoCard = memo(function PhotoCard({
             href={asset.sourcePageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={tGallery("source")}
+            aria-label={labels.source}
             className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{
               backgroundColor: "var(--fb-surface-container)",

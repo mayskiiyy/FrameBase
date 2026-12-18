@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 
 const EXPLORE_TOPICS = [
@@ -21,6 +21,7 @@ export default async function ExplorePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "explore" });
 
   return (

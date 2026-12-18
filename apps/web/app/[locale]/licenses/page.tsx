@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 
 export default async function LicensesPage({
@@ -7,6 +7,7 @@ export default async function LicensesPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "licenses" });
 
   const licenses = [

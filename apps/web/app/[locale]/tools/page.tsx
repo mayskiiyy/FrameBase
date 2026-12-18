@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 import { AuthGate } from "@/components/auth/AuthGate";
 
@@ -8,6 +8,7 @@ export default async function ToolsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "tools" });
 
   return (

@@ -1,26 +1,105 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
-import { PhotoCard } from "./PhotoCard";
+import { PhotoCard, type PhotoCardLabels } from "./PhotoCard";
 
-function useMasonryColumns() {
-  const [cols, setCols] = useState(4);
+function safeCardRatio(asset: ImageAsset): number {
+  const r = asset.aspectRatio;
+  if (r && r > 0.35 && r < 3.2) return r;
+  return 4 / 3;
+}
+
+function useContainerWidth(enabled: boolean) {
+  const [width, setWidth] = useState(1200);
+  const observerRef = useRef<ResizeObserver | null>(null);
+
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
+      if (!node || !enabled) return;
+      const observer = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width;
+        if (w && w > 0) setWidth(w);
+      });
+      observer.observe(node);
+      observerRef.current = observer;
+    },
+    [enabled]
+  );
 
   useEffect(() => {
-    function update() {
-      const w = window.innerWidth;
-      if (w >= 1440) setCols(5);
-      else if (w >= 1024) setCols(4);
-      else if (w >= 640) setCols(3);
-      else setCols(2);
-    }
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    return () => {
+      observerRef.current?.disconnect();
+    };
   }, []);
 
-  return cols;
+  return { ref, width };
+}
+
+interface JustifiedRow {
+  fill: boolean;
+  items: Array<{ asset: ImageAsset; idx: number; ratio: number; width: number }>;
+}
+
+function buildJustifiedRows(items: ImageAsset[], containerWidth: number): JustifiedRow[] {
+  const isCompact = containerWidth < 640;
+  const gap = isCompact ? 12 : 16;
+  const targetHeight = isCompact ? 165 : 230;
+  const minHeight = isCompact ? 130 : 165;
+  const maxHeight = isCompact ? 220 : 300;
+  const rows: JustifiedRow[] = [];
+
+  let current: Array<{ asset: ImageAsset; idx: number; ratio: number }> = [];
+  let ratioSum = 0;
+
+  for (let idx = 0; idx < items.length; idx++) {
+    const asset = items[idx]!;
+    const ratio = safeCardRatio(asset);
+    current.push({ asset, idx, ratio });
+    ratioSum += ratio;
+
+    const totalGap = Math.max(0, current.length - 1) * gap;
+    const estWidth = ratioSum * targetHeight + totalGap;
+
+    if (estWidth >= containerWidth && current.length >= 2) {
+      const rowHeight = Math.max(
+        minHeight,
+        Math.min(maxHeight, (containerWidth - totalGap) / ratioSum)
+      );
+      rows.push({
+        fill: true,
+        items: current.map((entry) => ({
+          ...entry,
+          width: Math.round(rowHeight * entry.ratio)
+        }))
+      });
+      current = [];
+      ratioSum = 0;
+    }
+  }
+
+  if (current.length > 0) {
+    const totalGap = Math.max(0, current.length - 1) * gap;
+    const fillRatio = (ratioSum * targetHeight + totalGap) / containerWidth;
+    const shouldFill = fillRatio >= 0.72;
+    const rowHeight = shouldFill
+      ? Math.max(minHeight, Math.min(maxHeight, (containerWidth - totalGap) / ratioSum))
+      : targetHeight;
+    rows.push({
+      fill: shouldFill,
+      items: current.map((entry) => ({
+        ...entry,
+        width: Math.round(rowHeight * entry.ratio)
+      }))
+    });
+  }
+
+  return rows;
 }
 
 interface GalleryViewProps {
@@ -44,41 +123,48 @@ export function GalleryView({
   onToggleSave,
   onDownload
 }: GalleryViewProps) {
-  const masonryCols = useMasonryColumns();
+  const tGallery = useTranslations("gallery");
+  const tViewer = useTranslations("viewer");
+  const { ref: justifiedRef, width: justifiedWidth } = useContainerWidth(mode === "justified");
 
-  const columnBuckets = useMemo(() => {
-    const buckets: Array<Array<{ asset: ImageAsset; idx: number }>> = Array.from(
-      { length: masonryCols },
-      () => []
-    );
-    items.forEach((asset, idx) => {
-      buckets[idx % masonryCols]?.push({ asset, idx });
-    });
-    return buckets;
-  }, [items, masonryCols]);
+  const labels = useMemo<PhotoCardLabels>(
+    () => ({
+      untitled: tGallery("untitled"),
+      unknownLicense: tGallery("unknownLicense"),
+      imageUnavailable: tGallery("imageUnavailable"),
+      source: tGallery("source"),
+      like: tViewer("like"),
+      save: tViewer("save"),
+      download: tViewer("download")
+    }),
+    [tGallery, tViewer]
+  );
+
+  const justifiedRows = useMemo(() => {
+    if (mode !== "justified") return [];
+    return buildJustifiedRows(items, justifiedWidth);
+  }, [items, mode, justifiedWidth]);
 
   if (mode === "masonry") {
+    const secondColTop = items.length > 1 ? Math.ceil(items.length / 2) : -1;
     return (
-      <div
-        className="grid items-start gap-3 sm:gap-4"
-        style={{ gridTemplateColumns: `repeat(${masonryCols}, minmax(0, 1fr))` }}
-      >
-        {columnBuckets.map((col, colIdx) => (
-          <div key={colIdx} className="flex min-w-0 flex-col gap-3 sm:gap-4">
-            {col.map(({ asset, idx }) => (
-              <PhotoCard
-                key={asset.id}
-                asset={asset}
-                mode={mode}
-                priority={idx < 12}
-                liked={likedIds.has(asset.id)}
-                saved={savedIds.has(asset.id)}
-                onOpen={onOpen}
-                onToggleLike={onToggleLike}
-                onToggleSave={onToggleSave}
-                onDownload={onDownload}
-              />
-            ))}
+      <div className="fb-masonry">
+        {items.map((asset, idx) => (
+          <div key={asset.id} className="fb-masonry-item">
+            <PhotoCard
+              asset={asset}
+              mode={mode}
+              labels={labels}
+              aspectRatioOverride={safeCardRatio(asset)}
+              eager={idx === 0 || idx === secondColTop}
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              liked={likedIds.has(asset.id)}
+              saved={savedIds.has(asset.id)}
+              onOpen={onOpen}
+              onToggleLike={onToggleLike}
+              onToggleSave={onToggleSave}
+              onDownload={onDownload}
+            />
           </div>
         ))}
       </div>
@@ -87,32 +173,37 @@ export function GalleryView({
 
   if (mode === "justified") {
     return (
-      <div className="flex flex-wrap gap-3 sm:gap-4">
-        {items.map((asset, idx) => {
-          const ratio = asset.aspectRatio && asset.aspectRatio > 0.3 && asset.aspectRatio < 3.5 ? asset.aspectRatio : 1.33;
-          const basis = Math.round(240 * ratio);
-          return (
-            <div
-              key={asset.id}
-              style={{
-                flexGrow: ratio,
-                flexBasis: `${basis}px`,
-                maxWidth: "460px"
-              }}
-            >
-              <PhotoCard
-                asset={asset}
-                mode={mode}
-                priority={idx < 12}
-                liked={likedIds.has(asset.id)}
-                saved={savedIds.has(asset.id)}
-                onOpen={onOpen}
-                onToggleLike={onToggleLike}
-                onToggleSave={onToggleSave}
-              />
-            </div>
-          );
-        })}
+      <div ref={justifiedRef} className="flex w-full flex-col gap-3 sm:gap-4">
+        {justifiedRows.map((row, rowIdx) => (
+          <div key={rowIdx} className="flex w-full items-start gap-3 sm:gap-4">
+            {row.items.map(({ asset, idx, ratio, width }) => (
+              <div
+                key={asset.id}
+                className="min-w-0"
+                style={
+                  row.fill
+                    ? { flex: `${ratio} 1 0%` }
+                    : { width: `${width}px`, maxWidth: "100%", flexShrink: 0 }
+                }
+              >
+                <PhotoCard
+                  asset={asset}
+                  mode={mode}
+                  labels={labels}
+                  aspectRatioOverride={ratio}
+                  eager={idx === 0}
+                  fetchPriority={idx === 0 ? "high" : "auto"}
+                  liked={likedIds.has(asset.id)}
+                  saved={savedIds.has(asset.id)}
+                  onOpen={onOpen}
+                  onToggleLike={onToggleLike}
+                  onToggleSave={onToggleSave}
+                  onDownload={onDownload}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     );
   }
@@ -124,12 +215,15 @@ export function GalleryView({
           key={asset.id}
           asset={asset}
           mode={mode}
-          priority={idx < 12}
+          labels={labels}
+          eager={idx === 0}
+          fetchPriority={idx === 0 ? "high" : "auto"}
           liked={likedIds.has(asset.id)}
           saved={savedIds.has(asset.id)}
           onOpen={onOpen}
           onToggleLike={onToggleLike}
           onToggleSave={onToggleSave}
+          onDownload={onDownload}
         />
       ))}
     </div>
@@ -143,7 +237,7 @@ export function GallerySkeleton({ count = 12 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className={`animate-pulse rounded-2xl ${ratios[idx % ratios.length]}`}
+          className={`rounded-2xl ${ratios[idx % ratios.length]}`}
           style={{ backgroundColor: "var(--fb-surface-container)" }}
         />
       ))}

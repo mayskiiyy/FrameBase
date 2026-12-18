@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, Compass } from "lucide-react";
-import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
+import type { GalleryMode, ImageAsset, SearchResponse } from "@framebase/shared-types";
 import { FramebaseClient } from "@framebase/api-client";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/navigation/AppShell";
@@ -20,9 +21,17 @@ import {
 import { FilterBar, type ActiveFilters } from "@/components/search/FilterBar";
 import { GallerySkeleton, GalleryView } from "@/components/gallery/GalleryView";
 import { Pagination } from "@/components/pagination/Pagination";
-import { ImageViewerModal } from "@/components/image-viewer/ImageViewerModal";
-import { CollectionPickerModal } from "@/components/library/CollectionPickerModal";
 import { usePersonalLibrary } from "@/components/library/usePersonalLibrary";
+
+const ImageViewerModal = dynamic(
+  () => import("@/components/image-viewer/ImageViewerModal").then((m) => m.ImageViewerModal),
+  { ssr: false }
+);
+
+const CollectionPickerModal = dynamic(
+  () => import("@/components/library/CollectionPickerModal").then((m) => m.CollectionPickerModal),
+  { ssr: false }
+);
 
 const CATEGORIES = [
   { id: "", key: "all" },
@@ -37,12 +46,19 @@ const CATEGORIES = [
 
 interface DiscoverWorkspaceProps {
   initialQuery?: string;
+  initialFeed?: SearchResponse | null;
+  initialFetchedAt?: number;
 }
 
-export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps) {
+export function DiscoverWorkspace({
+  initialQuery = "",
+  initialFeed = null,
+  initialFetchedAt
+}: DiscoverWorkspaceProps) {
   const locale = useLocale();
   const t = useTranslations("gallery");
   const tCat = useTranslations("categories");
+  const tSeo = useTranslations("seo");
   const client = useMemo(() => new FramebaseClient(""), []);
   const { user, loading: authLoading, apiFetch } = useAuth();
 
@@ -54,14 +70,16 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     provider: "",
     safeSearch: true
   });
-  const [prefsReady, setPrefsReady] = useState(false);
 
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [returnPath, setReturnPath] = useState<string>("");
   const [pickerAsset, setPickerAsset] = useState<ImageAsset | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageCursors, setPageCursors] = useState<Array<string | undefined>>([undefined]);
+  const [pageCursors, setPageCursors] = useState<Array<string | undefined>>(() =>
+    initialFeed?.hasMore && initialFeed.nextCursor ? [undefined, initialFeed.nextCursor] : [undefined]
+  );
   const lastRecordedSearch = useRef<string>("");
+  const localPrefsApplied = useRef(false);
 
   const {
     likedIds,
@@ -81,20 +99,37 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   }, [initialQuery]);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (localPrefsApplied.current) return;
+    localPrefsApplied.current = true;
+
+    if (!initialQuery && typeof window !== "undefined") {
+      const urlQ = new URLSearchParams(window.location.search).get("q")?.trim();
+      if (urlQ) {
+        setQuery(urlQ);
+      }
+    }
+
     const storedMode = readStoredGalleryMode();
+    if (storedMode !== "masonry") {
+      setMode(storedMode);
+    }
     const storedSafeSearch = readStoredSafeSearch();
     const storedFilters = readStoredDiscoverFilters();
-    setMode(storedMode);
-    setFilters({
-      ...storedFilters,
-      safeSearch: storedSafeSearch
-    });
-
-    if (!user) {
-      setPrefsReady(true);
-      return;
+    if (
+      storedFilters.orientation ||
+      storedFilters.commercial ||
+      storedFilters.provider ||
+      storedSafeSearch !== true
+    ) {
+      setFilters({
+        ...storedFilters,
+        safeSearch: storedSafeSearch
+      });
     }
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
 
     let cancelled = false;
     void apiFetch("/api/v1/me/settings")
@@ -103,15 +138,17 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         if (cancelled || !settings) return;
         if (typeof settings.safeSearch === "boolean") {
           writeStoredSafeSearch(settings.safeSearch);
-          setFilters((prev) => ({ ...prev, safeSearch: Boolean(settings.safeSearch) }));
+          setFilters((prev) =>
+            prev.safeSearch === settings.safeSearch
+              ? prev
+              : { ...prev, safeSearch: Boolean(settings.safeSearch) }
+          );
         }
         if (isGalleryMode(settings.galleryMode)) {
-          writeStoredGalleryMode(settings.galleryMode);
-          setMode(settings.galleryMode);
+          const nextMode = settings.galleryMode;
+          writeStoredGalleryMode(nextMode);
+          setMode((prev) => (prev === nextMode ? prev : nextMode));
         }
-      })
-      .finally(() => {
-        if (!cancelled) setPrefsReady(true);
       });
 
     return () => {
@@ -165,6 +202,15 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     }
   }
 
+  const isDefaultInitialState =
+    Boolean(initialFeed) &&
+    query === initialQuery &&
+    currentPage === 1 &&
+    !filters.orientation &&
+    !filters.commercial &&
+    !filters.provider &&
+    filters.safeSearch;
+
   const activeCursor = pageCursors[currentPage - 1];
   const queryKey = ["feed", query, filters, currentPage, activeCursor];
   const {
@@ -176,7 +222,8 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
     refetch
   } = useQuery({
     queryKey,
-    enabled: prefsReady,
+    initialData: isDefaultInitialState ? initialFeed ?? undefined : undefined,
+    initialDataUpdatedAt: isDefaultInitialState ? initialFetchedAt : undefined,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const effectiveQ = query.trim();
@@ -184,14 +231,14 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         return client.search({
           q: effectiveQ || "nature",
           cursor: activeCursor,
-          limit: 36,
+          limit: 24,
           orientation: filters.orientation || undefined,
           commercial: filters.commercial || undefined,
           providers: filters.provider ? [filters.provider] : undefined,
           safeSearch: filters.safeSearch
         });
       }
-      return client.discover(activeCursor, 36);
+      return client.discover(activeCursor, 24);
     }
   });
 
@@ -210,11 +257,16 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
   const items = useMemo(() => {
     const list: ImageAsset[] = [];
     const seen = new Set<string>();
+    const seenTitleAuthor = new Set<string>();
     for (const item of data?.items ?? []) {
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
+      if (seen.has(item.id)) continue;
+      const title = (item.title || "").trim().toLowerCase();
+      const author = (item.authorName || "").trim().toLowerCase();
+      const taKey = title && title !== "untitled" ? `${title}::${author}` : "";
+      if (taKey && seenTitleAuthor.has(taKey)) continue;
+      seen.add(item.id);
+      if (taKey) seenTitleAuthor.add(taKey);
+      list.push(item);
     }
     return list;
   }, [data]);
@@ -276,6 +328,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
 
   return (
     <AppShell initialQuery={query} onSearchSubmit={(q) => updateQuery(q)}>
+      <h1 className="sr-only">{tSeo("title")}</h1>
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         {CATEGORIES.map((cat) => {
           const active = (query === "" && cat.id === "") || query.toLowerCase() === cat.id;
@@ -284,7 +337,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
               key={cat.id || "all"}
               type="button"
               onClick={() => updateQuery(cat.id)}
-              className="shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
+              className="shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-transform duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
               style={{
                 backgroundColor: active ? "var(--fb-primary)" : "var(--fb-surface-container)",
                 color: active ? "var(--fb-on-primary)" : "var(--fb-text-primary)",
@@ -318,7 +371,7 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         </div>
       )}
 
-      {!prefsReady || isLoading ? (
+      {isLoading && !data ? (
         <GallerySkeleton count={15} />
       ) : items.length === 0 ? (
         <div
@@ -358,20 +411,22 @@ export function DiscoverWorkspace({ initialQuery = "" }: DiscoverWorkspaceProps)
         </div>
       )}
 
-      <ImageViewerModal
-        asset={activeAsset}
-        hasPrev={selectedIdx !== null && selectedIdx > 0}
-        hasNext={selectedIdx !== null && selectedIdx < items.length - 1}
-        liked={activeAsset ? likedIds.has(activeAsset.id) : false}
-        saved={activeAsset ? savedIds.has(activeAsset.id) : false}
-        onClose={handleCloseModal}
-        onPrev={() => setSelectedIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
-        onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
-        onToggleLike={handleToggleLike}
-        onToggleSave={handleToggleSave}
-        onOpenCollectionPicker={(asset) => setPickerAsset(asset)}
-        onRecordDownload={(asset) => void recordDownload(asset)}
-      />
+      {activeAsset && (
+        <ImageViewerModal
+          asset={activeAsset}
+          hasPrev={selectedIdx !== null && selectedIdx > 0}
+          hasNext={selectedIdx !== null && selectedIdx < items.length - 1}
+          liked={likedIds.has(activeAsset.id)}
+          saved={savedIds.has(activeAsset.id)}
+          onClose={handleCloseModal}
+          onPrev={() => setSelectedIdx((i) => (i !== null && i > 0 ? i - 1 : i))}
+          onNext={() => setSelectedIdx((i) => (i !== null && i < items.length - 1 ? i + 1 : i))}
+          onToggleLike={handleToggleLike}
+          onToggleSave={handleToggleSave}
+          onOpenCollectionPicker={(asset) => setPickerAsset(asset)}
+          onRecordDownload={(asset) => void recordDownload(asset)}
+        />
+      )}
 
       {pickerAsset && (
         <CollectionPickerModal

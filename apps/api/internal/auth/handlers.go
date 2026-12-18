@@ -285,6 +285,7 @@ func (h *Handler) LogoutAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Session(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-cache")
 	p, ok := PrincipalFromContext(r.Context())
 	if !ok {
 		writeAuthJSON(w, http.StatusOK, map[string]any{

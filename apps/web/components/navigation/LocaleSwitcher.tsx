@@ -57,11 +57,11 @@ export function LocaleSwitcher() {
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        aria-label={t("language")}
+        aria-label={`${activeItem.short} — ${t("language")}`}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-all duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
+        className="inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors duration-150 hover:border-[var(--fb-outline)] hover:bg-[var(--fb-surface-container)] active:scale-[0.98]"
         style={{
           backgroundColor: "var(--fb-surface)",
           borderColor: open ? "var(--fb-primary)" : "var(--fb-elevated-surface)",

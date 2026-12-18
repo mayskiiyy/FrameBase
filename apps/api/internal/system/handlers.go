@@ -72,6 +72,7 @@ func (h *Handler) Ready(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ListProviders(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
 	writeJSON(w, http.StatusOK, map[string]any{
 		"providers": h.registry.List(),
 	})
@@ -111,6 +112,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "search_failed", "search execution failed")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -118,7 +120,7 @@ func (h *Handler) Discover(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	req := providers.SearchRequest{
-		Query:      "architecture nature cosmos",
+		Query:      "landscape",
 		Cursor:     q.Get("cursor"),
 		Limit:      limit,
 		SafeSearch: true,
@@ -128,6 +130,7 @@ func (h *Handler) Discover(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "discover_failed", "discover execution failed")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=120, stale-while-revalidate=300")
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -142,6 +145,7 @@ func (h *Handler) GetAsset(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, "upstream_error", "failed to fetch asset")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
 	writeJSON(w, http.StatusOK, asset)
 }
 
@@ -156,6 +160,7 @@ func (h *Handler) GetAssetAttribution(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, "upstream_error", "failed to build attribution")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
 	writeJSON(w, http.StatusOK, attr)
 }
 
@@ -170,6 +175,7 @@ func (h *Handler) GetSimilarAssets(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, "upstream_error", "failed to load similar images")
 		return
 	}
+	w.Header().Set("Cache-Control", "public, max-age=300, stale-while-revalidate=600")
 	writeJSON(w, http.StatusOK, res)
 }
 

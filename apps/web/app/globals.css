@@ -126,5 +126,11 @@ html.fb-theme-transitioning *::after {
 
 .fb-masonry-item {
   break-inside: avoid;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+  .fb-masonry-item {
+    margin-bottom: 16px;
+  }
 }

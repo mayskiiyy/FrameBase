@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AppShell } from "@/components/navigation/AppShell";
 
 const backendBase = (process.env.INTERNAL_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
@@ -13,7 +13,10 @@ interface ProviderItem {
 
 async function fetchProviders(): Promise<ProviderItem[]> {
   try {
-    const res = await fetch(`${backendBase}/api/v1/providers`, { cache: "no-store" });
+    const res = await fetch(`${backendBase}/api/v1/providers`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3000)
+    });
     if (!res.ok) return [];
     const data = (await res.json()) as { providers?: ProviderItem[] };
     return data.providers || [];
@@ -28,6 +31,7 @@ export default async function SourcesPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "sources" });
   const providers = await fetchProviders();
 

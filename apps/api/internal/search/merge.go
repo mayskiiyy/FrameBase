@@ -34,6 +34,12 @@ func FilterAndDeduplicate(items []providers.ImageAsset, req providers.SearchRequ
 				continue
 			}
 		}
+		titleAuthorKey := canonicalTitleAuthor(item)
+		if titleAuthorKey != "" {
+			if _, exists := seenKeys["ta:"+titleAuthorKey]; exists {
+				continue
+			}
+		}
 
 		seenKeys[idKey] = struct{}{}
 		if canonURL != "" {
@@ -41,6 +47,9 @@ func FilterAndDeduplicate(items []providers.ImageAsset, req providers.SearchRequ
 		}
 		if item.SourceHash != nil && *item.SourceHash != "" {
 			seenKeys["hash:"+*item.SourceHash] = struct{}{}
+		}
+		if titleAuthorKey != "" {
+			seenKeys["ta:"+titleAuthorKey] = struct{}{}
 		}
 		out = append(out, item)
 	}
@@ -121,6 +130,25 @@ func matchesFilters(item providers.ImageAsset, req providers.SearchRequest) bool
 		return false
 	}
 	return true
+}
+
+func canonicalURL(raw string) string {
+	return canonicalizeURL(raw)
+}
+
+func canonicalTitleAuthor(item providers.ImageAsset) string {
+	if item.Title == nil {
+		return ""
+	}
+	title := strings.ToLower(strings.TrimSpace(*item.Title))
+	if title == "" || title == "untitled" {
+		return ""
+	}
+	author := ""
+	if item.AuthorName != nil {
+		author = strings.ToLower(strings.TrimSpace(*item.AuthorName))
+	}
+	return title + "::" + author
 }
 
 func canonicalizeURL(raw string) string {

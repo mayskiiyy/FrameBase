@@ -79,7 +79,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp:noexec,nosuid,size=64m
-      - /app/.next/cache:size=64m
+      - /app/.next/cache:size=64m,uid=10001,gid=10001,mode=0755
     cap_drop:
       - ALL
     security_opt:

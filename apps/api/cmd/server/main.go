@@ -201,7 +201,7 @@ func main() {
 	go func() {
 		count := searchSvc.WarmCache(warmCtx)
 		logger.Info("search cache warmed", "items", count)
-		ticker := time.NewTicker(12 * time.Minute)
+		ticker := time.NewTicker(45 * time.Minute)
 		defer ticker.Stop()
 		for {
 			select {
