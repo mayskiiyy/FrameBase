@@ -1,17 +1,24 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { SearchResponse } from "@framebase/shared-types";
 import { AppShell } from "@/components/navigation/AppShell";
 
 export const revalidate = 3600;
 
-const backendBase = (process.env.INTERNAL_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
-
-const LOCAL_COVERS: Record<string, string> = {
+const TOPIC_COVERS: Record<string, string> = {
   architecture: "/categories/architecture.jpg",
   nature: "/categories/nature.jpg",
-  sculpture: "/categories/sculpture.jpg"
+  nebula: "https://images-assets.nasa.gov/image/PIA14417/PIA14417~thumb.jpg",
+  botany: "https://images.metmuseum.org/CRDImages/is/web-large/DP-32123-001.jpg",
+  portrait: "https://images.metmuseum.org/CRDImages/ep/web-large/DP361123.jpg",
+  sculpture: "/categories/sculpture.jpg",
+  minimalism: "https://images.metmuseum.org/CRDImages/es/web-large/LC-2001_656-001.jpg",
+  ocean:
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Seal_Rocks%2C_Ocean_Beach%2C_San_Francisco.jpg/330px-Seal_Rocks%2C_Ocean_Beach%2C_San_Francisco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  typography:
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Letterpress_drawers_02.jpg/330px-Letterpress_drawers_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  astronomy:
+    "https://images-assets.nasa.gov/image/KSC-20240819-PH-JBS01_0022/KSC-20240819-PH-JBS01_0022~thumb.jpg"
 };
 
 const TOPIC_GRADIENTS: Record<string, string> = {
@@ -55,34 +62,6 @@ const MOOD_PRESETS = [
   { key: "interior", query: "minimalist interior" }
 ] as const;
 
-async function fetchTopicCover(topic: string): Promise<string | null> {
-  if (LOCAL_COVERS[topic]) return LOCAL_COVERS[topic]!;
-  try {
-    const res = await fetch(
-      `${backendBase}/api/v1/search?q=${encodeURIComponent(topic)}&limit=10&safeSearch=true`,
-      {
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(3000)
-      }
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as SearchResponse;
-    const candidates = (data.items || []).filter(
-      (item) => Boolean(item.thumbnailUrl || item.previewUrl)
-    );
-    const preferred =
-      candidates.find((item) => {
-        const r = item.aspectRatio;
-        return item.provider !== "cleveland" && (!r || (r >= 0.55 && r <= 1.6));
-      }) ||
-      candidates.find((item) => item.provider !== "cleveland") ||
-      candidates[0];
-    return preferred ? preferred.thumbnailUrl || preferred.previewUrl : null;
-  } catch {
-    return null;
-  }
-}
-
 export default async function ExplorePage({
   params
 }: {
@@ -91,11 +70,6 @@ export default async function ExplorePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "explore" });
-
-  const coverEntries = await Promise.all(
-    EXPLORE_TOPICS.map(async (topic) => [topic, await fetchTopicCover(topic)] as const)
-  );
-  const covers = Object.fromEntries(coverEntries) as Record<string, string | null>;
 
   return (
     <AppShell>
@@ -108,7 +82,7 @@ export default async function ExplorePage({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {EXPLORE_TOPICS.map((topic, idx) => {
-          const coverUrl = covers[topic] ?? null;
+          const coverUrl = TOPIC_COVERS[topic] ?? null;
           return (
             <Link
               key={topic}
