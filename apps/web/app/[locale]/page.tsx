@@ -24,9 +24,12 @@ async function fetchInitialDiscover(): Promise<SearchResponse | null> {
     });
     if (!res.ok) return null;
     const data = (await res.json()) as SearchResponse;
+    const trimmed = (data.items || []).map(trimAssetForFeed);
+    const fast = trimmed.filter((item) => item.provider !== "cleveland");
+    const heavy = trimmed.filter((item) => item.provider === "cleveland");
     return {
       ...data,
-      items: (data.items || []).map(trimAssetForFeed)
+      items: [...fast, ...heavy]
     };
   } catch {
     return null;

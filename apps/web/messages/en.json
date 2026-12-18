@@ -230,6 +230,9 @@
   },
   "explore": {
     "title": "Explore",
+    "subtitle": "Curated visual worlds across museums, NASA archives, and open photography.",
+    "quickTitle": "Search by mood & style",
+    "browseCta": "Browse",
     "topics": {
       "architecture": "Architecture",
       "nature": "Nature",
@@ -241,6 +244,32 @@
       "ocean": "Ocean",
       "typography": "Typography",
       "astronomy": "Astronomy"
+    },
+    "topicMeta": {
+      "architecture": "Concrete, light & form",
+      "nature": "Mountains, forests & wilds",
+      "nebula": "Deep-field cosmic clouds",
+      "botany": "Herbarium & flora plates",
+      "portrait": "Studio & classic faces",
+      "sculpture": "Marble, bronze & form",
+      "minimalism": "Calm geometry & space",
+      "ocean": "Waves, coasts & horizons",
+      "typography": "Print, letterpress & glyphs",
+      "astronomy": "Moon, planets & observatories"
+    },
+    "moods": {
+      "monochrome": "Monochrome",
+      "goldenHour": "Golden Hour",
+      "macro": "Macro",
+      "vintage": "Vintage Archive",
+      "street": "Street",
+      "desert": "Desert",
+      "forest": "Forest",
+      "painting": "Oil Painting",
+      "map": "Old Maps",
+      "sketch": "Sketches",
+      "night": "Night Sky",
+      "interior": "Interiors"
     }
   },
   "sources": {

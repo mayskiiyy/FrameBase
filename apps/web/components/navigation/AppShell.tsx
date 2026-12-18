@@ -70,7 +70,7 @@ export function AppShell({ children, initialQuery = "", onSearchSubmit }: AppShe
   const navItems = [
     { href: `/${locale}`, label: t("nav.discover"), Icon: Compass, authOnly: false },
     { href: `/${locale}/explore`, label: t("nav.explore"), Icon: Grid, authOnly: false },
-    { href: `/${locale}/following`, label: t("nav.following"), Icon: Users, authOnly: false },
+    { href: `/${locale}/following`, label: t("nav.following"), Icon: Users, authOnly: true },
     { href: `/${locale}/favorites`, label: t("nav.favorites"), Icon: Bookmark, authOnly: true },
     { href: `/${locale}/collections`, label: t("nav.collections"), Icon: FolderHeart, authOnly: true },
     { href: `/${locale}/history`, label: t("nav.history"), Icon: History, authOnly: true },

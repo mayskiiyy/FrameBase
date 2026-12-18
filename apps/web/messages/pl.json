@@ -230,6 +230,9 @@
   },
   "explore": {
     "title": "Kategorie",
+    "subtitle": "Wyselekcjonowane kierunki wizualne z muzeów, archiwów NASA i otwartych banków zdjęć.",
+    "quickTitle": "Szukaj według nastroju i stylu",
+    "browseCta": "Otwórz",
     "topics": {
       "architecture": "Architektura",
       "nature": "Natura",
@@ -241,6 +244,32 @@
       "ocean": "Ocean",
       "typography": "Typografia",
       "astronomy": "Astronomia"
+    },
+    "topicMeta": {
+      "architecture": "Beton, światło i geometria",
+      "nature": "Góry, lasy i krajobrazy",
+      "nebula": "Głęboki kosmos i obłoki",
+      "botany": "Flora i archiwalne zielniki",
+      "portrait": "Portrety studyjne i klasyczne",
+      "sculpture": "Marmur, brąz i forma",
+      "minimalism": "Spokój, forma i przestrzeń",
+      "ocean": "Fale, wybrzeża i horyzont",
+      "typography": "Czcionki, druk i liternictwo",
+      "astronomy": "Księżyc, planety i obserwatoria"
+    },
+    "moods": {
+      "monochrome": "Monochromia",
+      "goldenHour": "Złota godzina",
+      "macro": "Makro",
+      "vintage": "Archiwum vintage",
+      "street": "Street photo",
+      "desert": "Pustynia",
+      "forest": "Las",
+      "painting": "Malarstwo",
+      "map": "Stare mapy",
+      "sketch": "Szkice",
+      "night": "Nocne niebo",
+      "interior": "Wnętrza"
     }
   },
   "sources": {

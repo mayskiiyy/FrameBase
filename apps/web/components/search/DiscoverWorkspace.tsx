@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, Compass } from "lucide-react";
+import { Compass } from "lucide-react";
 import type { GalleryMode, ImageAsset, SearchResponse } from "@framebase/shared-types";
 import { FramebaseClient } from "@framebase/api-client";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -271,8 +271,6 @@ export function DiscoverWorkspace({
     return list;
   }, [data]);
 
-  const hasPartial = Boolean(data?.partial);
-
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed || !data || isPlaceholderData || currentPage !== 1) return;
@@ -356,20 +354,6 @@ export function DiscoverWorkspace({
         onFiltersChange={updateFilters}
         onModeChange={updateMode}
       />
-
-      {hasPartial && (
-        <div
-          className="mb-4 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs"
-          style={{
-            borderColor: "color-mix(in srgb, var(--fb-primary) 28%, var(--fb-elevated-surface))",
-            backgroundColor: "color-mix(in srgb, var(--fb-primary) 7%, var(--fb-surface))",
-            color: "var(--fb-text-secondary)"
-          }}
-        >
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--fb-primary)" }} />
-          <span>{t("partialBanner")}</span>
-        </div>
-      )}
 
       {isLoading && !data ? (
         <GallerySkeleton count={15} />

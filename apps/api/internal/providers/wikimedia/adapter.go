@@ -107,7 +107,7 @@ func (a *Adapter) Search(ctx context.Context, req providers.SearchRequest) (prov
 	params.Set("gsroffset", strconv.Itoa(offset))
 	params.Set("prop", "imageinfo")
 	params.Set("iiprop", "url|size|mime|sha1|extmetadata")
-	params.Set("iiurlwidth", "440")
+	params.Set("iiurlwidth", "330")
 	params.Set("format", "json")
 
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, a.endpoint+"?"+params.Encode(), nil)

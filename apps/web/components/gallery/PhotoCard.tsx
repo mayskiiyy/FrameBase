@@ -1,7 +1,6 @@
 "use client";
 
 import { memo } from "react";
-import { Bookmark, Download, ExternalLink, Heart } from "lucide-react";
 import type { GalleryMode, ImageAsset } from "@framebase/shared-types";
 import { ProgressiveImage } from "@/components/progressive-image/ProgressiveImage";
 
@@ -91,7 +90,18 @@ export const PhotoCard = memo(function PhotoCard({
             color: liked ? "var(--fb-on-primary)" : "#FFFFFF"
           }}
         >
-          <Heart className="h-4 w-4" fill={liked ? "currentColor" : "none"} />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill={liked ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <use href="#fb-icon-heart" />
+          </svg>
         </button>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
@@ -108,7 +118,18 @@ export const PhotoCard = memo(function PhotoCard({
               color: saved ? "var(--fb-on-primary)" : "#FFFFFF"
             }}
           >
-            <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill={saved ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <use href="#fb-icon-bookmark" />
+            </svg>
           </button>
 
           <a
@@ -126,7 +147,18 @@ export const PhotoCard = memo(function PhotoCard({
               color: "#FFFFFF"
             }}
           >
-            <Download className="h-4 w-4" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <use href="#fb-icon-download" />
+            </svg>
           </a>
         </div>
       </div>
@@ -149,7 +181,18 @@ export const PhotoCard = memo(function PhotoCard({
               color: saved ? "var(--fb-primary)" : "var(--fb-text-secondary)"
             }}
           >
-            <Bookmark className="h-3.5 w-3.5" fill={saved ? "currentColor" : "none"} />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5"
+              fill={saved ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <use href="#fb-icon-bookmark" />
+            </svg>
           </button>
           <a
             href={asset.sourcePageUrl}
@@ -162,7 +205,18 @@ export const PhotoCard = memo(function PhotoCard({
               color: "var(--fb-text-secondary)"
             }}
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <use href="#fb-icon-external" />
+            </svg>
           </a>
         </div>
       </div>

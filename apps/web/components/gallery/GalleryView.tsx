@@ -113,6 +113,31 @@ interface GalleryViewProps {
   onDownload?: (asset: ImageAsset) => void;
 }
 
+function CardIconSprite() {
+  return (
+    <svg aria-hidden="true" className="hidden" width="0" height="0">
+      <defs>
+        <symbol id="fb-icon-heart" viewBox="0 0 24 24">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </symbol>
+        <symbol id="fb-icon-bookmark" viewBox="0 0 24 24">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+        </symbol>
+        <symbol id="fb-icon-download" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </symbol>
+        <symbol id="fb-icon-external" viewBox="0 0 24 24">
+          <path d="M15 3h6v6" />
+          <path d="M10 14 21 3" />
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        </symbol>
+      </defs>
+    </svg>
+  );
+}
+
 export function GalleryView({
   items,
   mode,
@@ -148,85 +173,94 @@ export function GalleryView({
   if (mode === "masonry") {
     const secondColTop = items.length > 1 ? Math.ceil(items.length / 2) : -1;
     return (
-      <div className="fb-masonry">
-        {items.map((asset, idx) => (
-          <div key={asset.id} className="fb-masonry-item">
-            <PhotoCard
-              asset={asset}
-              mode={mode}
-              labels={labels}
-              aspectRatioOverride={safeCardRatio(asset)}
-              eager={idx === 0 || idx === secondColTop}
-              fetchPriority={idx === 0 ? "high" : "auto"}
-              liked={likedIds.has(asset.id)}
-              saved={savedIds.has(asset.id)}
-              onOpen={onOpen}
-              onToggleLike={onToggleLike}
-              onToggleSave={onToggleSave}
-              onDownload={onDownload}
-            />
-          </div>
-        ))}
-      </div>
+      <>
+        <CardIconSprite />
+        <div className="fb-masonry">
+          {items.map((asset, idx) => (
+            <div key={asset.id} className="fb-masonry-item">
+              <PhotoCard
+                asset={asset}
+                mode={mode}
+                labels={labels}
+                aspectRatioOverride={safeCardRatio(asset)}
+                eager={idx === 0 || idx === 1 || idx === secondColTop || idx === secondColTop + 1}
+                fetchPriority={idx === 0 ? "high" : "auto"}
+                liked={likedIds.has(asset.id)}
+                saved={savedIds.has(asset.id)}
+                onOpen={onOpen}
+                onToggleLike={onToggleLike}
+                onToggleSave={onToggleSave}
+                onDownload={onDownload}
+              />
+            </div>
+          ))}
+        </div>
+      </>
     );
   }
 
   if (mode === "justified") {
     return (
-      <div ref={justifiedRef} className="flex w-full flex-col gap-3 sm:gap-4">
-        {justifiedRows.map((row, rowIdx) => (
-          <div key={rowIdx} className="flex w-full items-start gap-3 sm:gap-4">
-            {row.items.map(({ asset, idx, ratio, width }) => (
-              <div
-                key={asset.id}
-                className="min-w-0"
-                style={
-                  row.fill
-                    ? { flex: `${ratio} 1 0%` }
-                    : { width: `${width}px`, maxWidth: "100%", flexShrink: 0 }
-                }
-              >
-                <PhotoCard
-                  asset={asset}
-                  mode={mode}
-                  labels={labels}
-                  aspectRatioOverride={ratio}
-                  eager={idx === 0}
-                  fetchPriority={idx === 0 ? "high" : "auto"}
-                  liked={likedIds.has(asset.id)}
-                  saved={savedIds.has(asset.id)}
-                  onOpen={onOpen}
-                  onToggleLike={onToggleLike}
-                  onToggleSave={onToggleSave}
-                  onDownload={onDownload}
-                />
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <>
+        <CardIconSprite />
+        <div ref={justifiedRef} className="flex w-full flex-col gap-3 sm:gap-4">
+          {justifiedRows.map((row, rowIdx) => (
+            <div key={rowIdx} className="flex w-full items-start gap-3 sm:gap-4">
+              {row.items.map(({ asset, idx, ratio, width }) => (
+                <div
+                  key={asset.id}
+                  className="min-w-0"
+                  style={
+                    row.fill
+                      ? { flex: `${ratio} 1 0%` }
+                      : { width: `${width}px`, maxWidth: "100%", flexShrink: 0 }
+                  }
+                >
+                  <PhotoCard
+                    asset={asset}
+                    mode={mode}
+                    labels={labels}
+                    aspectRatioOverride={ratio}
+                    eager={idx < 4}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
+                    liked={likedIds.has(asset.id)}
+                    saved={savedIds.has(asset.id)}
+                    onOpen={onOpen}
+                    onToggleLike={onToggleLike}
+                    onToggleSave={onToggleSave}
+                    onDownload={onDownload}
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-      {items.map((asset, idx) => (
-        <PhotoCard
-          key={asset.id}
-          asset={asset}
-          mode={mode}
-          labels={labels}
-          eager={idx === 0}
-          fetchPriority={idx === 0 ? "high" : "auto"}
-          liked={likedIds.has(asset.id)}
-          saved={savedIds.has(asset.id)}
-          onOpen={onOpen}
-          onToggleLike={onToggleLike}
-          onToggleSave={onToggleSave}
-          onDownload={onDownload}
-        />
-      ))}
-    </div>
+    <>
+      <CardIconSprite />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        {items.map((asset, idx) => (
+          <PhotoCard
+            key={asset.id}
+            asset={asset}
+            mode={mode}
+            labels={labels}
+            eager={idx < 4}
+            fetchPriority={idx === 0 ? "high" : "auto"}
+            liked={likedIds.has(asset.id)}
+            saved={savedIds.has(asset.id)}
+            onOpen={onOpen}
+            onToggleLike={onToggleLike}
+            onToggleSave={onToggleSave}
+            onDownload={onDownload}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
